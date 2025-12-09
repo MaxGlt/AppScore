@@ -23,6 +23,7 @@ Il est conseillé de copier ce fichier dans le répertoire ~/.kube/config de vot
 Exécutez ces commandes pour copier le fichier et modifier les permissions :
 
 ```shell
+export KUBECONFIG=~/.kube/config
 mkdir ~/.kube 2> /dev/null
 sudo k3s kubectl config view --raw > "$KUBECONFIG"
 chmod 600 "$KUBECONFIG"
