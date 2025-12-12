@@ -10,5 +10,9 @@ clusterIP: None
 - permet à notre db d'avoir une identité réseau stable 
 Créer un composant secret pour stocker le mot de passe d'accès à la base de donnée
 
+volumeClaimTemplate
+- Permet de créer un template de création de volume
+- Chaque pod aura son disque privé et non partagé comme dans un déploiement standard
+
 securityContext:
         fsGroup: 10001 
