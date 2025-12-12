@@ -30,9 +30,22 @@ webmvc:
     livenessProbe:
       initialDelaySeconds: 15
       periodSeconds: 10
+  service:
+    name: webmvc-service
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
 
 mssql:
   name: mssql
+  labels:
+    app: mssql
+    component: database
   replicaCount: 1
   containerPort: 1433
   image:
@@ -91,13 +104,3 @@ jobsapi:
       periodSeconds: 20
       failureThreshold: 3
       successThreshold: 1
-  service:
-    name: webmvc-service
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  hpa:
-    enabled: true
-    minReplicas: 3
-    maxReplicas: 6
-    targetCPUUtilizationPercentage: 70
