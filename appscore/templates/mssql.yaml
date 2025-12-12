@@ -49,9 +49,9 @@ spec:
           mountPath: /var/opt/mssql
 volumeClaimTemplates:
   - metadata:
-      name: mssql-data
+      name: {{ .Values.mssql.volumeClaimTemplates.name }}
     spec:
-      accessModes: [ "ReadWriteOnce" ]
       resources:
         requests:
-          storage: 10Gi
+          storage: {{ .Values.mssql.volumeClaimTemplates.storage }}
+      accessModes: [ "{{ .Values.mssql.volumeClaimTemplates.accesMode }}" ]

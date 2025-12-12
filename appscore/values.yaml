@@ -40,3 +40,7 @@ mssql:
     name: mssql-service
     port: 1433
     targetPort: 1433
+  volumeClaimTemplates:
+    name: mssql-data
+    storage: 10Gi
+    accesMode: ReadWriteOnce
