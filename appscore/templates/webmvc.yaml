@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.webmvc.name }}
+spec:
+  replicas: {{ .Values.webmvc.replicaCount }}
+  strategy:
+    type: {{ .Values.webmvc.strategy.type }}
+    {{- if .Values.webmvc.strategy.rollingUpdate }}
+    rollingUpdate:
+      maxSurge: {{ .Values.webmvc.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.webmvc.strategy.rollingUpdate.maxUnavailable }}
+    {{- end }}
+  selector:
+    matchLabels:
+      app: {{ .Values.webmvc.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.webmvc.name }}
+    spec:
+      containers:
+        - name: {{ .Values.webmvc.name }}
+          image: "{{ .Values.webmvc.image.repository }}:{{ .Values.webmvc.image.tag }}"
+          imagePullPolicy: {{ .Values.webmvc.image.pullPolicy }}
+          resources:
+            limits:
+              memory: {{ .Values.webmvc.limits.memory }}
+              cpu: {{ .Values.webmvc.limits.cpu }}
+            requests:
+              memory: {{ .Values.webmvc.requests.memory }}
+              cpu: {{ .Values.webmvc.requests.cpu }}
+          ports:
+            - containerPort: {{ .Values.webmvc.service.port }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.webmvc.service.port }}
+            initialDelaySeconds: {{ .Values.webmvc.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.webmvc.probes.readinessProbe.periodSeconds }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.webmvc.service.port }}
+            initialDelaySeconds: {{ .Values.webmvc.probes.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.webmvc.probes.livenessProbe.periodSeconds }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.webmvc.service.name }}
+spec:
+  selector:
+    app: {{ .Values.webmvc.name }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.webmvc.service.port }}
+      targetPort: {{ .Values.webmvc.service.targetPort }}

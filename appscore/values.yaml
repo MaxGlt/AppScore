@@ -1,0 +1,42 @@
+webmvc:
+  replicaCount: 3
+  image:
+    repository: devstrat/web
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      memory: 2000Mi
+      cpu: 1
+    requests:
+      memory: 900Mi
+      cpu: 4m
+  service:
+    name: webmvc-service
+    port: 80
+    targetPort: 8080
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  probes:
+    readinessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+    livenessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+
+mssql:
+  name: mssql
+  replicaCount: 1
+  containerPort: 1433
+  image:
+    repository: devstrat/mssql-linux
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: mssql-service
+    port: 1433
+    targetPort: 1433
