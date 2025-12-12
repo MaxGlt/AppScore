@@ -52,10 +52,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: mssql-service
+  name: mssql-svc
 spec:
   selector:
     app: mssql
+  clusterIP: None
   ports:
     - protocol: TCP
       port: 1433
