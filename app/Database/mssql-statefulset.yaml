@@ -40,11 +40,10 @@ spec:
         - name: MSSQL_PID
           value: "Developer"
         - name: MSSQL_SA_PASSWORD
-          value: "Pass@word"
-          # valueFrom:
-          #   secretKeyRef:
-          #     name: mssql-secret
-          #     key: SA_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mssql-secret
+              key: SA_PASSWORD
         volumeMounts:
         - name: mssql-data
           mountPath: /var/opt/mssql
