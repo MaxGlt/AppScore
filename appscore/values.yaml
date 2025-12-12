@@ -1,8 +1,13 @@
+# web => application web qui consomme les services applicants.api et jobs.api
 webmvc:
+  name: webmvc
+  labels:
+    app: webmvc
+    component: frontend
   replicaCount: 3
   image:
     repository: devstrat/web
-    tag: latest
+    tag: latest # Switch to version 1.0 (or specific) instead of "latest" soon
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -11,10 +16,6 @@ webmvc:
     requests:
       memory: 900Mi
       cpu: 4m
-  service:
-    name: webmvc-service
-    port: 80
-    targetPort: 8080
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -22,8 +23,22 @@ webmvc:
       maxUnavailable: 1
   probes:
     readinessProbe:
-      initialDelaySeconds: 15
+      initialDelaySeconds: 20
       periodSeconds: 10
+      failureThreshold: 3
+      successThreshold: 1
     livenessProbe:
-      initialDelaySeconds: 15
-      periodSeconds: 10
+      initialDelaySeconds: 30
+      periodSeconds: 20
+      failureThreshold: 3
+      successThreshold: 1
+  service:
+    name: webmvc-service
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70

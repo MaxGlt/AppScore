@@ -1,0 +1,23 @@
+{{- if .Values.webmvc.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Values.webmvc.name }}-hpa
+  labels:
+    app: {{ .Values.webmvc.labels.app }}
+    component: {{ .Values.webmvc.labels.component }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Values.webmvc.name }}
+  minReplicas: {{ .Values.webmvc.hpa.minReplicas }}
+  maxReplicas: {{ .Values.webmvc.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.webmvc.hpa.targetCPUUtilizationPercentage }}
+{{- end }}

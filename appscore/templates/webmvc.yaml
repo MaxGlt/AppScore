@@ -2,6 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.webmvc.name }}
+  labels:
+    app: {{ .Values.webmvc.labels.app }}
+    component: {{ .Values.webmvc.labels.component }}
 spec:
   replicas: {{ .Values.webmvc.replicaCount }}
   strategy:
@@ -13,11 +16,13 @@ spec:
     {{- end }}
   selector:
     matchLabels:
-      app: {{ .Values.webmvc.name }}
+      app: {{ .Values.webmvc.labels.app }}
+      component: {{ .Values.webmvc.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.webmvc.name }}
+        app: {{ .Values.webmvc.labels.app }}
+        component: {{ .Values.webmvc.labels.component }}
     spec:
       containers:
         - name: {{ .Values.webmvc.name }}
@@ -25,11 +30,11 @@ spec:
           imagePullPolicy: {{ .Values.webmvc.image.pullPolicy }}
           resources:
             limits:
-              memory: {{ .Values.webmvc.limits.memory }}
-              cpu: {{ .Values.webmvc.limits.cpu }}
+              memory: {{ .Values.webmvc.resources.limits.memory }}
+              cpu: {{ .Values.webmvc.resources.limits.cpu }}
             requests:
-              memory: {{ .Values.webmvc.requests.memory }}
-              cpu: {{ .Values.webmvc.requests.cpu }}
+              memory: {{ .Values.webmvc.resources.requests.memory }}
+              cpu: {{ .Values.webmvc.resources.requests.cpu }}
           ports:
             - containerPort: {{ .Values.webmvc.service.port }}
           readinessProbe:
@@ -37,19 +42,28 @@ spec:
               port: {{ .Values.webmvc.service.port }}
             initialDelaySeconds: {{ .Values.webmvc.probes.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.webmvc.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.webmvc.probes.readinessProbe.failureThreshold }}
+            successThreshold: {{ .Values.webmvc.probes.readinessProbe.successThreshold }}
           livenessProbe:
             tcpSocket:
               port: {{ .Values.webmvc.service.port }}
             initialDelaySeconds: {{ .Values.webmvc.probes.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.webmvc.probes.livenessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.webmvc.probes.livenessProbe.failureThreshold }}
+            successThreshold: {{ .Values.webmvc.probes.livenessProbe.successThreshold }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Values.webmvc.service.name }}
+  labels:
+    app: {{ .Values.webmvc.labels.app }}
+    component: {{ .Values.webmvc.labels.component }}
 spec:
+  type: {{ .Values.webmvc.service.type }}
   selector:
-    app: {{ .Values.webmvc.name }}
+    app: {{ .Values.webmvc.labels.app }}
+    component: {{ .Values.webmvc.labels.component }}
   ports:
     - protocol: TCP
       port: {{ .Values.webmvc.service.port }}
