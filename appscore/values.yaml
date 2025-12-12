@@ -40,7 +40,17 @@ mssql:
     name: mssql-service
     port: 1433
     targetPort: 1433
+  volumeMount:
+    path: /var/opt/mssql
   volumeClaimTemplates:
     name: mssql-data
     storage: 10Gi
     accesMode: ReadWriteOnce
+  env:
+    acceptEulaKey: ACCEPT_EULA
+    acceptEulaValue: "Y"
+    mssqlPidKey: MSSQL_PID
+    mssqlPidValue: "Developer"
+    mssqlPasswordKey: MSSQL_SA_PASSWORD
+    mssqlPasswordValueFromSecret: SA_PASSWORD
+    secretName: mssql-secret

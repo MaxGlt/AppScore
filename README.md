@@ -19,5 +19,3 @@ volumeClaimTemplate
 ### Commande pour créer un secret
 ```kubectl create secret generic mssql-secret --from-literal=SA_PASSWORD="YourStrong!Passw0rd"```
 
-securityContext:
-        fsGroup: 10001 

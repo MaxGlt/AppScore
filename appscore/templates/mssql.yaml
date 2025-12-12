@@ -35,18 +35,18 @@ spec:
         ports:
         - containerPort: {{ .Values.mssql.containerPort }}
         env:
-        - name: ACCEPT_EULA
-          value: "Y"
-        - name: MSSQL_PID
-          value: "Developer"
-        - name: MSSQL_SA_PASSWORD
+        - name: {{ .Values.mssql.env.acceptEulaKey }}
+          value: {{ .Values.mssql.env.acceptEulaValue }}
+        - name: {{ .Values.mssql.env.mssqlPidKey }}
+          value: {{ .Values.mssql.env.mssqlPidValue }}
+        - name: {{ .Values.mssql.env.mssqlPasswordKey }}
           valueFrom:
             secretKeyRef:
-              name: mssql-secret
-              key: SA_PASSWORD
+              name: {{ .Values.mssql.env.secretName }}
+              key: {{ .Values.mssql.env.mssqlPasswordValueFromSecret }}
         volumeMounts:
         - name: {{ .Values.mssql.volumeClaimTemplates.name }}
-          mountPath: /var/opt/mssql
+          mountPath: {{ .Values.mssql.volumeMount.path }}
 volumeClaimTemplates:
   - metadata:
       name: {{ .Values.mssql.volumeClaimTemplates.name }}
