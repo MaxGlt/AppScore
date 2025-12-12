@@ -1,0 +1,60 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mssql.service.name }}
+  labels:
+    app: {{ .Values.mssql.labels.app }}
+    component: {{ .Values.mssql.labels.component }}
+spec:
+  selector:
+    app: {{ .Values.mssql.name }}
+  clusterIP: None
+  ports:
+    - protocol: TCP
+      port: {{ .Values.mssql.service.port }}
+      targetPort: {{ .Values.mssql.service.targetPort }}
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.mssql.name }}
+spec:
+  replicas: {{ .Values.mssql.replicaCount }}
+  serviceName: {{ .Values.mssql.service.name }}
+  selector:
+    matchLabels:
+      app: {{ .Values.mssql.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mssql.name }}
+    spec:
+      containers:
+      - name: {{ .Values.mssql.name }}
+        image: "{{ .Values.mssql.image.repository }}:{{ .Values.mssql.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.mssql.containerPort }}
+        env:
+        - name: {{ .Values.mssql.env.acceptEulaKey }}
+          value: {{ .Values.mssql.env.acceptEulaValue }}
+        - name: {{ .Values.mssql.env.mssqlPidKey }}
+          value: {{ .Values.mssql.env.mssqlPidValue }}
+        - name: {{ .Values.mssql.env.mssqlPasswordKey }}
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.mssql.env.secretName }}
+              key: {{ .Values.mssql.env.mssqlPasswordValueFromSecret }}
+        volumeMounts:
+        - name: {{ .Values.mssql.volumeClaimTemplates.name }}
+          mountPath: {{ .Values.mssql.volumeMount.path }}
+volumeClaimTemplates:
+  - metadata:
+      name: {{ .Values.mssql.volumeClaimTemplates.name }}
+    spec:
+      resources:
+        requests:
+          storage: {{ .Values.mssql.volumeClaimTemplates.storage }}
+      accessModes: [ "{{ .Values.mssql.volumeClaimTemplates.accesMode }}" ]

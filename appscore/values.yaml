@@ -28,10 +28,8 @@ webmvc:
       failureThreshold: 3
       successThreshold: 1
     livenessProbe:
-      initialDelaySeconds: 30
-      periodSeconds: 20
-      failureThreshold: 3
-      successThreshold: 1
+      initialDelaySeconds: 15
+      periodSeconds: 10
   service:
     name: webmvc-service
     type: ClusterIP
@@ -42,3 +40,67 @@ webmvc:
     minReplicas: 3
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
+
+mssql:
+  name: mssql
+  labels:
+    app: mssql
+    component: database
+  replicaCount: 1
+  containerPort: 1433
+  image:
+    repository: devstrat/mssql-linux
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: mssql-service
+    port: 1433
+    targetPort: 1433
+  volumeMount:
+    path: /var/opt/mssql
+  volumeClaimTemplates:
+    name: mssql-data
+    storage: 10Gi
+    accesMode: ReadWriteOnce
+  env:
+    acceptEulaKey: ACCEPT_EULA
+    acceptEulaValue: "Y"
+    mssqlPidKey: MSSQL_PID
+    mssqlPidValue: "Developer"
+    mssqlPasswordKey: MSSQL_SA_PASSWORD
+    mssqlPasswordValueFromSecret: SA_PASSWORD
+    secretName: mssql-secret
+
+jobsapi:
+  replicaCount: 3
+  image:
+    repository: devstrat/jobs.api
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      memory: 1500Mi
+      cpu: 1
+    requests:
+      memory: 500Mi
+      cpu: 0.5
+  service:
+    name: jobsapi-service
+    port: 80
+    targetPort: 8083
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  probes:
+    readinessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+    livenessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+      initialDelaySeconds: 30
+      periodSeconds: 20
+      failureThreshold: 3
+      successThreshold: 1
