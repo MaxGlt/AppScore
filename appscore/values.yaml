@@ -30,6 +30,9 @@ webmvc:
     livenessProbe:
       initialDelaySeconds: 15
       periodSeconds: 10
+      failureThreshold: 3
+      successThreshold: 1
+
   service:
     name: webmvc-service
     type: ClusterIP
@@ -61,7 +64,8 @@ mssql:
   volumeClaimTemplates:
     name: mssql-data
     storage: 10Gi
-    accesMode: ReadWriteOnce
+    accessModes: 
+      - "ReadWriteOnce"
   env:
     acceptEulaKey: ACCEPT_EULA
     acceptEulaValue: "Y"
@@ -100,7 +104,46 @@ jobsapi:
     livenessProbe:
       initialDelaySeconds: 15
       periodSeconds: 10
-      initialDelaySeconds: 30
-      periodSeconds: 20
-      failureThreshold: 3
-      successThreshold: 1
+
+
+# Configuration de RabbitMQ
+rabbitmq:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+    component: messaging
+  replicaCount: 1
+  containerPort: 5672
+  managementPort: 15672
+  image:
+    repository: rabbitmq
+    tag: 3-management
+    pullPolicy: IfNotPresent
+  service:
+    name: rabbitmq-service
+    port: 5672
+    managementPort: 15672
+    targetPort: 5672
+  env:
+    RABBITMQ_DEFAULT_USER: user
+    RABBITMQ_DEFAULT_PASS: password
+  resources:
+    limits:
+      memory: 512Mi
+      cpu: 0.5
+    requests:
+      memory: 256Mi
+      cpu: 0.2
+  probes:
+    readinessProbe:
+      httpGet:
+        path: /healthz
+        port: 15672
+      initialDelaySeconds: 20
+      periodSeconds: 10
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 15672
+      initialDelaySeconds: 15
+      periodSeconds: 10

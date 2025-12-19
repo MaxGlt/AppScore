@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rabbitmq.service.name }}
+spec:
+  ports:
+  - name: amqp            # Ajouté : nom obligatoire
+    port: {{ .Values.rabbitmq.service.port }}
+    targetPort: {{ .Values.rabbitmq.service.targetPort }}
+  - name: management      # Ajouté : nom obligatoire
+    port: {{ .Values.rabbitmq.service.managementPort }}
+    targetPort: {{ .Values.rabbitmq.service.managementPort }}
+  selector:
+    app: {{ .Values.rabbitmq.labels.app }}
+---
+apiVersion: apps/v1
+kind: Deployment          # Changé en Deployment pour plus de simplicité
+metadata:
+  name: {{ .Values.rabbitmq.name }}
+spec:
+  replicas: {{ .Values.rabbitmq.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.rabbitmq.labels.app }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.rabbitmq.labels.app }}
+    spec:
+      containers:
+      - name: rabbitmq
+        image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.rabbitmq.containerPort }}
+        - containerPort: {{ .Values.rabbitmq.managementPort }}
+        env:
+        - name: RABBITMQ_DEFAULT_USER
+          value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER | quote }}
+        - name: RABBITMQ_DEFAULT_PASS
+          value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS | quote }}

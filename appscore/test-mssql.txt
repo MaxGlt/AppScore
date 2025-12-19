@@ -1,0 +1,63 @@
+
+
+
+
+
+
+
+
+
+
+# apiVersion: apps/v1
+# kind: StatefulSet
+# metadata:
+#   name: {{ .Values.mssql.name }}
+# spec:
+
+#   serviceName: {{ .Values.mssql.service.name }}
+#   replicas: {{ .Values.mssql.replicaCount }}
+#   selector:
+#     matchLabels:
+#       app: {{ .Values.mssql.labels.app }}
+#   template:
+#     metadata:
+#       labels:
+#         app: {{ .Values.mssql.labels.app }}
+#     spec:
+#       containers:
+#       - name: {{ .Values.mssql.name }}
+#         image: "{{ .Values.mssql.image.repository }}:{{ .Values.mssql.image.tag }}"
+#         ports:
+#         - containerPort: {{ .Values.mssql.containerPort }}
+#         env:
+#         - name: {{ .Values.mssql.env.acceptEulaKey }}
+#           value: {{ .Values.mssql.env.acceptEulaValue | quote }}
+#         - name: {{ .Values.mssql.env.mssqlPidKey }}
+#           value: {{ .Values.mssql.env.mssqlPidValue | quote }}
+#         - name: {{ .Values.mssql.env.mssqlPasswordKey }}
+#           valueFrom:
+#             secretKeyRef:
+#               name: {{ .Values.mssql.env.secretName }}
+#               key: {{ .Values.mssql.env.mssqlPasswordValueFromSecret }}
+#         volumeMounts:
+#         - name: {{ .Values.mssql.volumeClaimTemplates.name }}
+#           mountPath: {{ .Values.mssql.volumeMount.path }}
+#       volumes:
+#       - name: mssql-data
+#         emptyDir: {}
+
+
+
+
+
+
+
+  # Attention : Ce bloc est au même niveau que 'template'
+  # volumeClaimTemplates:
+  # - metadata:
+  #     name: {{ .Values.mssql.volumeClaimTemplates.name }}
+  #   spec:
+  #     accessModes: {{- toYaml .Values.mssql.volumeClaimTemplates.accessModes | nindent 8 }}
+  #     resources:
+  #       requests:
+  #         storage: {{ .Values.mssql.volumeClaimTemplates.storage }}

@@ -1,0 +1,9 @@
+
+      initialDelaySeconds: 30
+      periodSeconds: 20
+      failureThreshold: 3
+      successThreshold: 1
+
+      LeMotDePassePerso2025
+
+      kubectl create secret generic mssql-secret --from-literal=SA_PASSWORD='LeMotDePassePerso2025!'

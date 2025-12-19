@@ -22,15 +22,15 @@ kind: StatefulSet
 metadata:
   name: {{ .Values.mssql.name }}
 spec:
-  replicas: {{ .Values.mssql.replicaCount }}
   serviceName: {{ .Values.mssql.service.name }}
+  replicas: {{ .Values.mssql.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Values.mssql.name }}
+      app: {{ .Values.mssql.labels.app }}
   template:
     metadata:
       labels:
-        app: {{ .Values.mssql.name }}
+        app: {{ .Values.mssql.labels.app }}
     spec:
       containers:
       - name: {{ .Values.mssql.name }}
@@ -39,22 +39,29 @@ spec:
         - containerPort: {{ .Values.mssql.containerPort }}
         env:
         - name: {{ .Values.mssql.env.acceptEulaKey }}
-          value: {{ .Values.mssql.env.acceptEulaValue }}
+          value: {{ .Values.mssql.env.acceptEulaValue | quote }}
         - name: {{ .Values.mssql.env.mssqlPidKey }}
-          value: {{ .Values.mssql.env.mssqlPidValue }}
+          value: {{ .Values.mssql.env.mssqlPidValue | quote }}
         - name: {{ .Values.mssql.env.mssqlPasswordKey }}
           valueFrom:
             secretKeyRef:
               name: {{ .Values.mssql.env.secretName }}
               key: {{ .Values.mssql.env.mssqlPasswordValueFromSecret }}
         volumeMounts:
-        - name: {{ .Values.mssql.volumeClaimTemplates.name }}
+        - name: mssql-storage
           mountPath: {{ .Values.mssql.volumeMount.path }}
-volumeClaimTemplates:
-  - metadata:
-      name: {{ .Values.mssql.volumeClaimTemplates.name }}
-    spec:
-      resources:
-        requests:
-          storage: {{ .Values.mssql.volumeClaimTemplates.storage }}
-      accessModes: [ "{{ .Values.mssql.volumeClaimTemplates.accesMode }}" ]
+      volumes:
+      - name: mssql-storage
+        emptyDir: {}
+
+
+
+
+
+
+
+
+
+
+
+
