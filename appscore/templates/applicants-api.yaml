@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.applicantsapi.name }}
+spec:
+  replicas: {{ .Values.applicantsapi.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.applicantsapi.labels.app }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.applicantsapi.labels.app }}
+    spec:
+      containers:
+      - name: {{ .Values.applicantsapi.name }}
+        image: "{{ .Values.applicantsapi.image.repository }}:{{ .Values.applicantsapi.image.tag }}"
+        imagePullPolicy: Never  # On garde Never car l'image est dans le cache K3s
+        ports:
+        - containerPort: 80
+        env:
+        # --- Base de données ---
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.applicantsapi.env.dbPasswordSecret }}
+              key: {{ .Values.applicantsapi.env.dbPasswordKey }}
+        - name: ConnectionString
+          value: "Server={{ .Values.applicantsapi.env.dbServer }};User=sa;Password=$(DB_PASSWORD);Database=dotnetgigs.applicants;"
+        
+        # --- RabbitMQ ---
+        - name: HostRabbitmq
+          value: {{ .Values.applicantsapi.env.rabbitHost | quote }}
+        - name: RabbitMqUser
+          value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER | quote }}
+        - name: RabbitMqPassword
+          value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS | quote }}
+        # URI complète pour MassTransit
+        - name: RabbitMqConnectionString
+          value: "rabbitmq://{{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER }}:{{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS }}@{{ .Values.applicantsapi.env.rabbitHost }}/"
+          
+        resources:
+          {{- toYaml .Values.applicantsapi.resources | nindent 10 }}
+        livenessProbe:
+          {{- toYaml .Values.applicantsapi.probes.livenessProbe | nindent 10 }}
+        readinessProbe:
+          {{- toYaml .Values.applicantsapi.probes.readinessProbe | nindent 10 }}
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.applicantsapi.service.name }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.applicantsapi.labels.app }}
+  ports:
+  - port: {{ .Values.applicantsapi.service.port }}
+    targetPort: {{ .Values.applicantsapi.service.targetPort }}
