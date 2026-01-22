@@ -4,17 +4,17 @@ metadata:
   name: {{ .Values.rabbitmq.service.name }}
 spec:
   ports:
-  - name: amqp            # Ajouté : nom obligatoire
+  - name: amqp
     port: {{ .Values.rabbitmq.service.port }}
     targetPort: {{ .Values.rabbitmq.service.targetPort }}
-  - name: management      # Ajouté : nom obligatoire
+  - name: management
     port: {{ .Values.rabbitmq.service.managementPort }}
     targetPort: {{ .Values.rabbitmq.service.managementPort }}
   selector:
     app: {{ .Values.rabbitmq.labels.app }}
 ---
 apiVersion: apps/v1
-kind: Deployment          # Changé en Deployment pour plus de simplicité
+kind: Deployment
 metadata:
   name: {{ .Values.rabbitmq.name }}
 spec:
@@ -38,3 +38,12 @@ spec:
           value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER | quote }}
         - name: RABBITMQ_DEFAULT_PASS
           value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS | quote }}
+        # --- AJOUT DES VOLUMES ICI ---
+        volumeMounts:
+        - name: config-volume
+          mountPath: /etc/rabbitmq/rabbitmq.conf
+          subPath: rabbitmq.conf
+      volumes:
+      - name: config-volume
+        configMap:
+          name: rabbitmq-config

@@ -15,7 +15,7 @@ spec:
       containers:
       - name: {{ .Values.applicantsapi.name }}
         image: "{{ .Values.applicantsapi.image.repository }}:{{ .Values.applicantsapi.image.tag }}"
-        imagePullPolicy: Never  # On garde Never car l'image est dans le cache K3s
+        imagePullPolicy: Never
         ports:
         - containerPort: 80
         env:
@@ -35,16 +35,18 @@ spec:
           value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER | quote }}
         - name: RabbitMqPassword
           value: {{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS | quote }}
-        # URI complète pour MassTransit
         - name: RabbitMqConnectionString
           value: "rabbitmq://{{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_USER }}:{{ .Values.rabbitmq.env.RABBITMQ_DEFAULT_PASS }}@{{ .Values.applicantsapi.env.rabbitHost }}/"
-          
+
+        # --- Ressources et Probes (Bien alignés sous le conteneur) ---
         resources:
-          {{- toYaml .Values.applicantsapi.resources | nindent 10 }}
+{{ toYaml .Values.applicantsapi.resources | indent 10 }}
         livenessProbe:
-          {{- toYaml .Values.applicantsapi.probes.livenessProbe | nindent 10 }}
+{{ toYaml .Values.applicantsapi.probes.livenessProbe | indent 10 }}
         readinessProbe:
-          {{- toYaml .Values.applicantsapi.probes.readinessProbe | nindent 10 }}
+{{ toYaml .Values.applicantsapi.probes.readinessProbe | indent 10 }}
+
+
 
 ---
 

@@ -44,6 +44,8 @@ webmvc:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
 
+
+# --- Configuration Mysql
 mssql:
   name: mssql
   labels:
@@ -75,6 +77,8 @@ mssql:
     mssqlPasswordValueFromSecret: SA_PASSWORD
     secretName: mssql-secret
 
+
+# --- Configuration Jobs-api
 jobsapi:
   replicaCount: 3
   image:
@@ -106,7 +110,57 @@ jobsapi:
       periodSeconds: 10
 
 
-# Configuration de RabbitMQ
+
+# --- Configuration de l'Identity API
+identityapi:
+  name: identity-api
+  labels: { app: identity-api }
+  replicaCount: 1
+  image:
+    repository: docker.io/devstrat/identity.api
+    tag: "1.0"
+  # AJOUTER CETTE SECTION :
+  service:
+    name: identityapi-service
+    port: 80
+    targetPort: 8082
+  resources:
+    requests:
+      cpu: 0.5
+      memory: 500Mi
+    limits:
+      cpu: 1
+      memory: 1500Mi
+  env:
+    dbServer: mssql-service
+    redisHost: user-data-service
+  probes:
+    initialDelaySeconds: 30
+    periodSeconds: 10
+
+
+# identityapi:
+#   name: identity-api
+#   labels:
+#     app: identity-api
+#   replicaCount: 1
+#   image:
+#     repository: docker.io/devstrat/identity.api
+#     tag: "1.0"
+#   service:
+#     name: identityapi-service
+#     port: 80
+#     targetPort: 8082 # Port interne d'Identity
+#   env:
+#     dbServer: mssql-service
+#     redisHost: user-data-service
+#   probes:
+#     initialDelaySeconds: 30
+#     periodSeconds: 10
+
+
+
+# --- Configuration de RabbitMQ
 rabbitmq:
   name: rabbitmq
   labels:
@@ -125,8 +179,8 @@ rabbitmq:
     managementPort: 15672
     targetPort: 5672
   env:
-    RABBITMQ_DEFAULT_USER: user
-    RABBITMQ_DEFAULT_PASS: password
+    RABBITMQ_DEFAULT_USER: guest
+    RABBITMQ_DEFAULT_PASS: guest
   resources:
     limits:
       memory: 512Mi
@@ -149,7 +203,10 @@ rabbitmq:
       periodSeconds: 10
 
 
-#Configuration de l'applicant
+
+
+
+# --- Configuration de l'applicant-api
 applicantsapi:
   name: applicants-api
   labels:
@@ -157,7 +214,7 @@ applicantsapi:
     component: api
   replicaCount: 1
   image:
-    repository: docker.io/devstrat/applicants.api      #devstrat/applicants.api # Remplace par ton repo réel
+    repository: docker.io/devstrat/applicants.api
     tag: "1.0"
     pullPolicy: IfNotPresent
   resources:
@@ -172,29 +229,41 @@ applicantsapi:
     port: 80
     targetPort: 8081
   env:
-    # On centralise les noms de serveurs ici pour plus de flexibilité
     dbServer: mssql-service
     dbPasswordSecret: mssql-secret
     dbPasswordKey: SA_PASSWORD
     rabbitHost: rabbitmq-service
   probes:
-    readinessProbe:
-      httpGet:             # <--- AJOUTER CECI
-        path: /            # Le chemin vers lequel l'API répond (souvent / ou /health)
-        port: 80           # Le port interne du conteneur
-      initialDelaySeconds: 15
-      periodSeconds: 10
     livenessProbe:
-      httpGet:             # <--- AJOUTER CECI
-        path: /
+      tcpSocket:
         port: 80
-      initialDelaySeconds: 15
+      initialDelaySeconds: 30
+      periodSeconds: 10
+    readinessProbe:
+      tcpSocket:
+        port: 80
+      initialDelaySeconds: 30
       periodSeconds: 10
 
 
 
+    # readinessProbe:
+    #   httpGet:             # <--- AJOUTER CECI
+    #     path: /health            # Le chemin vers lequel l'API répond (souvent / ou /health)
+    #     port: 80           # Le port interne du conteneur
+    #   initialDelaySeconds: 15
+    #   periodSeconds: 10
+    # livenessProbe:
+    #   httpGet:             # <--- AJOUTER CECI
+    #     path: /health
+    #     port: 80
+    #   initialDelaySeconds: 15
+    #   periodSeconds: 10
 
-# Configuration de Redis (user-data)
+
+
+
+# --- Configuration de Redis (user-data)
 redis:
   name: user-data
   image:
