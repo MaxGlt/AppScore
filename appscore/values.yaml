@@ -8,17 +8,15 @@ user.data:
     app: user.data
     component: cache
   replicaCount: 1
-  containerPorts:
-    - 6379
+  containerPort: 6379
   image:
     repository: devstrat/redis
     tag: latest
     pullPolicy: IfNotPresent
   service:
     name: redis
-    ports:
-      - port: 6379
-        targetPort: 6379
+    port: 6379
+    targetPort: 6379
   volumeMount:
     name: redis-data
     path: /data
