@@ -1,6 +1,6 @@
 apiVersion: v2
-name: appscore
-description: Complete appscore application
+name: appscore-frontend
+description: Applications (Web + APIs)
 type: application
 version: 0.1.0
 appVersion: "1.0"

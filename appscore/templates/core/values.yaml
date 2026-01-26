@@ -1,0 +1,80 @@
+global:
+  secret:
+    name: db-connection-secret
+
+user_data:
+  name: user_data
+  labels:
+    app: user_data
+    component: cache
+  replicaCount: 1
+  containerPorts: 
+    - 6379
+  image:
+    repository: devstrat/redis
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: user_data
+    ports:
+      - port: 6379
+        targetPort: 6379
+  volumeMount:
+    name: redis-data
+    path: /data
+  volumeClaimTemplates:
+    name: redis-data
+    storage: 10Gi
+    accessMode: ReadWriteOnce
+
+rabbitmq:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+    component: messaging
+  replicaCount: 1
+  containerPorts:
+    - 5672    # AMQP
+    - 15672   # Management UI
+  image:
+    repository: devstrat/rabbitmq
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: rabbitmq
+    ports:
+      - port: 5672
+        targetPort: 5672
+      - port: 15672
+        targetPort: 15672
+  volumeMount:
+    name: rabbitmq-data
+    path: /var/lib/rabbitmq
+  volumeClaimTemplates:
+    name: rabbitmq-data
+    storage: 10Gi
+    accessMode: ReadWriteOnce
+
+sql_data:
+  name: sql_data
+  labels:
+    app: sql_data
+    component: database
+  replicaCount: 1
+  containerPort: 1433
+  image:
+    repository: devstrat/sql_data
+    tag: 1.0
+    pullPolicy: IfNotPresent
+  service:
+    name: sql_data
+    port: 1433
+    targetPort: 1433
+  volumeMount:
+    name: mssql_data
+    path: /var/opt/mssql
+    subPath: data
+  volumeClaimTemplates:
+    name: mssql_data
+    storage: 10Gi
+    accessMode: ReadWriteOnce

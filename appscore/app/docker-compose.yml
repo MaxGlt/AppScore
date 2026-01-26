@@ -1,7 +1,7 @@
 version: '3'
 
 services:
-  user.data:
+  user_data:
     image: redis
     ports:
       - 6379:6379
@@ -14,7 +14,7 @@ services:
     container_name: rabbitmq
     
   webmvc:
-    image: web 
+    image: webmvc
     build:
       context: ./
       dockerfile: Web/Dockerfile
@@ -22,28 +22,28 @@ services:
       - 8080:80
     container_name: web
     depends_on:
-      - applicants.api
-      - identity.api
-      - jobs.api
+      - applicants_api
+      - identity_api
+      - jobs_api
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080"]
       interval: 30s
       retries: 5
 
-  applicants.api:
-    image: applicants.api
+  applicants_api:
+    image: applicants_api
     environment:
-      - ConnectionString=Server=sql.data;User=sa;Password=Pass@word;Database=dotnetgigs.applicants;
+      - ConnectionString=Server=sql_data;User=sa;Password=Pass@word;Database=dotnetgigs.applicants;
       - HostRabbitmq=rabbitmq
     build:
       context: ./
       dockerfile: Services/Applicants.Api/Dockerfile
     ports: 
       - 8081:80
-    container_name: applicants.api
+    container_name: applicants_api
     depends_on:
-      - sql.data
+      - sql_data
       - rabbitmq
     restart: always
     healthcheck:
@@ -51,19 +51,19 @@ services:
       interval: 30s
       retries: 5
 
-  jobs.api:
-    image: jobs.api
+  jobs_api:
+    image: jobs_api
     environment:
-      - ConnectionString=Server=sql.data;User=sa;Password=Pass@word;Database=dotnetgigs.jobs;
+      - ConnectionString=Server=sql_data;User=sa;Password=Pass@word;Database=dotnetgigs.jobs;
       - HostRabbitmq=rabbitmq 
     build:
       context: ./
       dockerfile: Services/Jobs.Api/Dockerfile
     ports: 
       - 8083:80
-    container_name: jobs.api
+    container_name: jobs_api
     depends_on:
-      - sql.data
+      - sql_data
       - rabbitmq
     restart: always
     healthcheck:
@@ -71,19 +71,19 @@ services:
       interval: 30s
       retries: 5
 
-  identity.api:
-    image: identity.api
+  identity_api:
+    image: identity_api
     environment:
-      - RedisHost=user.data:6379
+      - RedisHost=user_data:6379
       - HostRabbitmq=rabbitmq
     build:
       context: ./
       dockerfile: Services/Identity.Api/Dockerfile
     ports: 
       - 8084:80
-    container_name: identity.api
+    container_name: identity_api
     depends_on:
-      - user.data
+      - user_data
       - rabbitmq
     restart: always
     healthcheck:
@@ -91,14 +91,14 @@ services:
       interval: 30s
       retries: 5
 
-  sql.data:
-    image: mssql-linux
+  sql_data:
+    image: sql_data
     build:
       context: ./Database
       dockerfile: Dockerfile
     ports:
       - 1433:1433
-    container_name: mssql-linux
+    container_name: sql_data
     healthcheck:
       test: ["CMD", "sqlcmd", "-S", "localhost", "-U", "sa", "-P", "Pass@word", "-Q", "SELECT 1"]
       interval: 30s

@@ -7,19 +7,31 @@ cd appscore/
 # 2. Dry-run (simulation)
 
 ```sh
-helm install appscore . --dry-run --debug
+# TEST CORE (DB + Cache + Queue)
+cd templates/core
+helm install appscore-core . -n appscore --create-namespace --dry-run --debug
+
+# TEST APPS (Frontend + APIs)  
+cd ../frontend
+helm install appscore-apps . -n appscore --dry-run --debug
 ```
 
 # 3. Déploiement réel
 
 ```sh
-helm install appscore . --namespace appscore --create-namespace
+cd ../core
+helm install appscore-core . -n appscore --create-namespace --wait --timeout=5m
+
+# 2. APPS ensuite (applications)
+cd ../frontend
+helm install appscore-apps . -n appscore --wait --timeout=3m
 ```
 
 # 4. Vérifier le statut
 
 ```sh
-helm status appscore -n appscore
+helm status appscore-core -n appscore
+helm status appscore-apps -n appscore
 ```
 
 # 5. Vérificaton
