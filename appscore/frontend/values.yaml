@@ -1,3 +1,7 @@
+global:
+  secret:
+    name: db-connection-secret
+    
 webmvc:
   name: webmvc
   labels:
@@ -6,15 +10,15 @@ webmvc:
   replicaCount: 1
   image:
     repository: devstrat/webmvc
-    tag: 1.0
+    tag: "1.0"
     pullPolicy: IfNotPresent
   resources:
     limits:
       memory: 2000Mi
-      cpu: "1"
+      cpu: "500m"
     requests:
       memory: 900Mi
-      cpu: "4m"
+      cpu: "20m"
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -48,15 +52,15 @@ applicantsapi:
   replicaCount: 3
   image:
     repository: devstrat/applicantsapi
-    tag: 1.0
+    tag: "1.0"
     pullPolicy: IfNotPresent
   resources:
     limits:
       memory: 1500Mi
-      cpu: "1"
+      cpu: "300m"
     requests:
       memory: 500Mi
-      cpu: "0.5"
+      cpu: "50m"
   service:
     name: applicantsapi
     port: 80
@@ -67,9 +71,12 @@ applicantsapi:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sqldata
-    redisHost: userdata
-    hostRabbitmq: rabbitmq
+    dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
+    redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
+    hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
+    RabbitMQ__UserName: "guest"
+    RabbitMQ__Password: ""
+    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15
@@ -88,15 +95,15 @@ jobsapi:
   replicaCount: 3
   image:
     repository: devstrat/jobsapi
-    tag: 1.0
+    tag: "1.0"
     pullPolicy: IfNotPresent
   resources:
     limits:
       memory: 1500Mi
-      cpu: "1"
+      cpu: "300m"
     requests:
       memory: 500Mi
-      cpu: "0.5"
+      cpu: "50m"
   service:
     name: jobsapi
     port: 80
@@ -107,9 +114,12 @@ jobsapi:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sqldata
-    redisHost: userdata
-    hostRabbitmq: rabbitmq
+    dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
+    redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
+    hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
+    RabbitMQ__UserName: "guest"
+    RabbitMQ__Password: ""
+    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15
@@ -128,15 +138,15 @@ identityapi:
   replicaCount: 3
   image:
     repository: devstrat/identityapi
-    tag: 1.0
+    tag: "1.0"
     pullPolicy: IfNotPresent
   resources:
     limits:
       memory: 1500Mi
-      cpu: "1"
+      cpu: "300m"
     requests:
       memory: 500Mi
-      cpu: "0.5"
+      cpu: "50m"
   service:
     name: identityapi
     port: 80
@@ -147,9 +157,12 @@ identityapi:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sqldata
-    redisHost: userdata
-    hostRabbitmq: rabbitmq
+    dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
+    redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
+    hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
+    RabbitMQ__UserName: "guest"
+    RabbitMQ__Password: ""
+    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15

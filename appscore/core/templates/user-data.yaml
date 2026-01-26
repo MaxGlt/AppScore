@@ -23,8 +23,10 @@ spec:
           image: "{{ .Values.userdata.image.repository }}:{{ .Values.userdata.image.tag }}"
           imagePullPolicy: {{ .Values.userdata.image.pullPolicy }}
           ports:
-            - name: redis
-              containerPort: {{ .Values.userdata.containerPort }}
+            {{- range .Values.userdata.containerPorts }}
+            - name: redis-{{ . }}
+              containerPort: {{ . }}
+            {{- end }}
           volumeMounts:
             - name: {{ .Values.userdata.volumeMount.name }}
               mountPath: {{ .Values.userdata.volumeMount.path }}
@@ -51,6 +53,8 @@ spec:
     app: {{ .Values.userdata.labels.app }}
     component: {{ .Values.userdata.labels.component }}
   ports:
-    - name: redis
-      port: {{ .Values.userdata.service.port }}
-      targetPort: {{ .Values.userdata.service.targetPort }}
+    {{- range .Values.userdata.service.ports }}
+    - name: redis-{{ .port }}
+      port: {{ .port }}
+      targetPort: {{ .targetPort }}
+    {{- end }}

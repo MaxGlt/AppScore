@@ -1,5 +1,5 @@
 apiVersion: v2
-name: appscore-frontend
+name: appscore-apps
 description: Applications (Web + APIs)
 type: application
 version: 0.1.0

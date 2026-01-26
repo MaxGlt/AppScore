@@ -11,7 +11,7 @@ userdata:
   containerPorts: 
     - 6379
   image:
-    repository: devstrat/redis
+    repository: redis
     tag: latest
     pullPolicy: IfNotPresent
   service:
@@ -37,8 +37,8 @@ rabbitmq:
     - 5672    # AMQP
     - 15672   # Management UI
   image:
-    repository: devstrat/rabbitmq
-    tag: latest
+    repository: rabbitmq
+    tag: 3-management
     pullPolicy: IfNotPresent
   service:
     name: rabbitmq
@@ -61,15 +61,17 @@ sqldata:
     app: sqldata
     component: database
   replicaCount: 1
-  containerPort: 1433
+  containerPorts: 
+    - 1433
   image:
     repository: devstrat/sqldata
-    tag: 1.0
+    tag: "1.0"
     pullPolicy: IfNotPresent
   service:
     name: sqldata
-    port: 1433
-    targetPort: 1433
+    ports:
+      - port: 1433
+        targetPort: 1433
   volumeMount:
     name: mssqldata
     path: /var/opt/mssql

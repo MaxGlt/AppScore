@@ -23,8 +23,10 @@ spec:
           image: "{{ .Values.sqldata.image.repository }}:{{ .Values.sqldata.image.tag }}"
           imagePullPolicy: {{ .Values.sqldata.image.pullPolicy }}
           ports:
-            - name: mssql
-              containerPort: {{ .Values.sqldata.containerPort }}
+            {{- range .Values.sqldata.containerPorts }}
+            - name: sqldata-{{ . }}
+              containerPort: {{ . }}
+            {{- end }}
           volumeMounts:
             - name: {{ .Values.sqldata.volumeMount.name }}
               mountPath: {{ .Values.sqldata.volumeMount.path }}
@@ -52,6 +54,8 @@ spec:
     app: {{ .Values.sqldata.labels.app }}
     component: {{ .Values.sqldata.labels.component }}
   ports:
-    - name: mssql
-      port: {{ .Values.sqldata.service.port }}
-      targetPort: {{ .Values.sqldata.service.targetPort }}
+    {{- range .Values.sqldata.service.ports }}
+    - name: sqldata-{{ .port }}
+      port: {{ .port }}
+      targetPort: {{ .targetPort }}
+    {{- end }}

@@ -8,7 +8,7 @@ cd appscore/
 
 ```sh
 # TEST CORE (DB + Cache + Queue)
-cd templates/core
+cd core/
 helm install appscore-core . -n appscore --create-namespace --dry-run --debug
 
 # TEST APPS (Frontend + APIs)  
@@ -20,11 +20,11 @@ helm install appscore-apps . -n appscore --dry-run --debug
 
 ```sh
 cd ../core
-helm install appscore-core . -n appscore --create-namespace --wait --timeout=5m
+helm install appscore-core . -n appscore --create-namespace
 
 # 2. APPS ensuite (applications)
 cd ../frontend
-helm install appscore-apps . -n appscore --wait --timeout=3m
+helm install appscore-apps . -n appscore
 ```
 
 # 4. Vérifier le statut
