@@ -1,21 +1,71 @@
-# web => application web qui consomme les services applicants.api et jobs.api
+user.data:
+  name: user.data
+  labels:
+    app: user.data
+    component: cache
+  replicaCount: 1
+  containerPorts:
+    - 6379
+  image:
+    repository: devstrat/redis
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: redis
+    ports:
+      - port: 6379
+        targetPort: 6379
+  volumeMount:
+    name: redis-data
+    path: /data
+  volumeClaimTemplates:
+    storage: 10Gi
+    accessMode: ReadWriteOnce
+
+rabbitmq:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+    component: messaging
+  replicaCount: 1
+  containerPorts:
+    - 5672    # AMQP
+    - 15672   # Management UI
+  image:
+    repository: devstrat/rabbitmq
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: rabbitmq
+    ports:
+      - port: 5672
+        targetPort: 5672
+      - port: 15672
+        targetPort: 15672
+  volumeMount:
+    name: rabbitmq-data
+    path: /var/lib/rabbitmq
+  volumeClaimTemplates:
+    storage: 10Gi
+    accessMode: ReadWriteOnce
+
 webmvc:
   name: webmvc
   labels:
     app: webmvc
     component: frontend
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: devstrat/web
-    tag: latest # Switch to version 1.0 (or specific) instead of "latest" soon
+    tag: latest
     pullPolicy: IfNotPresent
   resources:
     limits:
       memory: 2000Mi
-      cpu: 1
+      cpu: "1"
     requests:
       memory: 900Mi
-      cpu: 4m
+      cpu: "4m"
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -31,7 +81,7 @@ webmvc:
       initialDelaySeconds: 15
       periodSeconds: 10
   service:
-    name: webmvc-service
+    name: webmvc
     type: ClusterIP
     port: 80
     targetPort: 8080
@@ -41,37 +91,51 @@ webmvc:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
 
-mssql:
-  name: mssql
+applicants.api:
+  name: applicants.api
   labels:
-    app: mssql
-    component: database
-  replicaCount: 1
-  containerPort: 1433
+    app: applicants.api
+    component: api
+  replicaCount: 3
   image:
-    repository: devstrat/mssql-linux
+    repository: devstrat/applicants.api
     tag: latest
     pullPolicy: IfNotPresent
+  resources:
+    limits:
+      memory: 1500Mi
+      cpu: "1"
+    requests:
+      memory: 500Mi
+      cpu: "0.5"
   service:
-    name: mssql-service
-    port: 1433
-    targetPort: 1433
-  volumeMount:
-    path: /var/opt/mssql
-  volumeClaimTemplates:
-    name: mssql-data
-    storage: 10Gi
-    accesMode: ReadWriteOnce
+    name: applicants.api
+    port: 80
+    targetPort: 8082
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
   env:
-    acceptEulaKey: ACCEPT_EULA
-    acceptEulaValue: "Y"
-    mssqlPidKey: MSSQL_PID
-    mssqlPidValue: "Developer"
-    mssqlPasswordKey: MSSQL_SA_PASSWORD
-    mssqlPasswordValueFromSecret: SA_PASSWORD
-    secretName: mssql-secret
+    dbServer: sql.data
+    redisHost: user.data
+    hostRabbitmq: rabbitmq
+  probes:
+    readinessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+    livenessProbe:
+      initialDelaySeconds: 30
+      periodSeconds: 20
+      failureThreshold: 3
+      successThreshold: 1
 
-jobsapi:
+jobs.api:
+  name: jobs.api
+  labels:
+    app: jobs.api
+    component: api
   replicaCount: 3
   image:
     repository: devstrat/jobs.api
@@ -80,12 +144,12 @@ jobsapi:
   resources:
     limits:
       memory: 1500Mi
-      cpu: 1
+      cpu: "1"
     requests:
       memory: 500Mi
-      cpu: 0.5
+      cpu: "0.5"
   service:
-    name: jobsapi-service
+    name: jobs.api
     port: 80
     targetPort: 8083
   strategy:
@@ -93,14 +157,79 @@ jobsapi:
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 1
+  env:
+    dbServer: sql.data
+    redisHost: user.data
+    hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
       initialDelaySeconds: 15
       periodSeconds: 10
     livenessProbe:
-      initialDelaySeconds: 15
-      periodSeconds: 10
       initialDelaySeconds: 30
       periodSeconds: 20
       failureThreshold: 3
       successThreshold: 1
+
+identity.api:
+  name: identity.api
+  labels:
+    app: identity.api
+    component: api
+  replicaCount: 3
+  image:
+    repository: devstrat/identity.api
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      memory: 1500Mi
+      cpu: "1"
+    requests:
+      memory: 500Mi
+      cpu: "0.5"
+  service:
+    name: identity.api
+    port: 80
+    targetPort: 8084
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  env:
+    dbServer: sql.data
+    redisHost: user.data
+    hostRabbitmq: rabbitmq
+  probes:
+    readinessProbe:
+      initialDelaySeconds: 15
+      periodSeconds: 10
+    livenessProbe:
+      initialDelaySeconds: 30
+      periodSeconds: 20
+      failureThreshold: 3
+      successThreshold: 1
+
+sql.data:
+  name: sql.data
+  labels:
+    app: sql.data
+    component: database
+  replicaCount: 1
+  containerPort: 1433
+  image:
+    repository: devstrat/mssql-linux
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    name: sql.data
+    port: 1433
+    targetPort: 1433
+  volumeMount:
+    name: sql-data
+    path: /var/opt/mssql
+    subPath: data
+  volumeClaimTemplates:
+    storage: 10Gi
+    accessMode: ReadWriteOnce

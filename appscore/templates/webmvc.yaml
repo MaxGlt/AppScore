@@ -9,11 +9,9 @@ spec:
   replicas: {{ .Values.webmvc.replicaCount }}
   strategy:
     type: {{ .Values.webmvc.strategy.type }}
-    {{- if .Values.webmvc.strategy.rollingUpdate }}
     rollingUpdate:
       maxSurge: {{ .Values.webmvc.strategy.rollingUpdate.maxSurge }}
       maxUnavailable: {{ .Values.webmvc.strategy.rollingUpdate.maxUnavailable }}
-    {{- end }}
   selector:
     matchLabels:
       app: {{ .Values.webmvc.labels.app }}
@@ -36,21 +34,21 @@ spec:
               memory: {{ .Values.webmvc.resources.requests.memory }}
               cpu: {{ .Values.webmvc.resources.requests.cpu }}
           ports:
-            - containerPort: {{ .Values.webmvc.service.port }}
+            - containerPort: {{ .Values.webmvc.service.targetPort }}
           readinessProbe:
-            tcpSocket:
-              port: {{ .Values.webmvc.service.port }}
+            httpGet:
+              path: /health
+              port: {{ .Values.webmvc.service.targetPort }}
             initialDelaySeconds: {{ .Values.webmvc.probes.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.webmvc.probes.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.webmvc.probes.readinessProbe.failureThreshold }}
             successThreshold: {{ .Values.webmvc.probes.readinessProbe.successThreshold }}
           livenessProbe:
-            tcpSocket:
-              port: {{ .Values.webmvc.service.port }}
+            httpGet:
+              path: /health
+              port: {{ .Values.webmvc.service.targetPort }}
             initialDelaySeconds: {{ .Values.webmvc.probes.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.webmvc.probes.livenessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.webmvc.probes.livenessProbe.failureThreshold }}
-            successThreshold: {{ .Values.webmvc.probes.livenessProbe.successThreshold }}
 ---
 apiVersion: v1
 kind: Service
@@ -60,11 +58,11 @@ metadata:
     app: {{ .Values.webmvc.labels.app }}
     component: {{ .Values.webmvc.labels.component }}
 spec:
-  type: {{ .Values.webmvc.service.type }}
+  type: {{ .Values.webmvc.service.type | default "ClusterIP" }}
   selector:
     app: {{ .Values.webmvc.labels.app }}
     component: {{ .Values.webmvc.labels.component }}
   ports:
-    - protocol: TCP
-      port: {{ .Values.webmvc.service.port }}
+    - port: {{ .Values.webmvc.service.port }}
       targetPort: {{ .Values.webmvc.service.targetPort }}
+      protocol: TCP

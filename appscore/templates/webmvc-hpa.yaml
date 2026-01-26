@@ -2,7 +2,7 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.webmvc.name }}-hpa
+  name: {{ .Values.webmvc.name }}
   labels:
     app: {{ .Values.webmvc.labels.app }}
     component: {{ .Values.webmvc.labels.component }}

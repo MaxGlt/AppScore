@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.rabbitmq.name }}
+  labels:
+    app: {{ .Values.rabbitmq.labels.app }}
+    component: {{ .Values.rabbitmq.labels.component }}
+spec:
+  serviceName: {{ .Values.rabbitmq.service.name }}
+  replicas: {{ .Values.rabbitmq.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.rabbitmq.labels.app }}
+      component: {{ .Values.rabbitmq.labels.component }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.rabbitmq.labels.app }}
+        component: {{ .Values.rabbitmq.labels.component }}
+    spec:
+      containers:
+        - name: {{ .Values.rabbitmq.name }}
+          image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
+          imagePullPolicy: {{ .Values.rabbitmq.image.pullPolicy }}
+          ports:
+            {{- range .Values.rabbitmq.containerPorts }}
+            - name: port-{{ . }}
+              containerPort: {{ . }}
+            {{- end }}
+          volumeMounts:
+            - name: {{ .Values.rabbitmq.volumeMount.name }}
+              mountPath: {{ .Values.rabbitmq.volumeMount.path }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.rabbitmq.volumeMount.name }}
+      spec:
+        accessModes:
+          - {{ .Values.rabbitmq.volumeClaimTemplates.accessMode }}
+        resources:
+          requests:
+            storage: {{ .Values.rabbitmq.volumeClaimTemplates.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rabbitmq.service.name }}
+  labels:
+    app: {{ .Values.rabbitmq.labels.app }}
+    component: {{ .Values.rabbitmq.labels.component }}
+spec:
+  clusterIP: None
+  selector:
+    app: {{ .Values.rabbitmq.labels.app }}
+    component: {{ .Values.rabbitmq.labels.component }}
+  ports:
+    {{- $ports := .Values.rabbitmq.service.ports }}
+    {{- range $i, $p := $ports }}
+    - name: port-{{ $p.port }}
+      port: {{ $p.port }}
+      targetPort: {{ $p.targetPort }}
+    {{- end }}

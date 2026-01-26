@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.identity.api.name }}
+  labels:
+    app: {{ .Values.identity.api.labels.app }}
+    component: {{ .Values.identity.api.labels.component }}
+spec:
+  replicas: {{ .Values.identity.api.replicaCount }}
+  strategy:
+    type: {{ .Values.identity.api.strategy.type }}
+    rollingUpdate:
+      maxSurge: {{ .Values.identity.api.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.identity.api.strategy.rollingUpdate.maxUnavailable }}
+  selector:
+    matchLabels:
+      app: {{ .Values.identity.api.labels.app }}
+      component: {{ .Values.identity.api.labels.component }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.identity.api.labels.app }}
+        component: {{ .Values.identity.api.labels.component }}
+    spec:
+      containers:
+        - name: {{ .Values.identity.api.name }}
+          image: "{{ .Values.identity.api.image.repository }}:{{ .Values.identity.api.image.tag }}"
+          imagePullPolicy: {{ .Values.identity.api.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.identity.api.service.targetPort }}
+          env:
+            - name: DB_SERVER
+              value: {{ .Values.identity.api.env.dbServer }}
+            - name: REDIS_HOST
+              value: {{ .Values.identity.api.env.redisHost }}
+            - name: HOST_RABBITMQ
+              value: {{ .Values.identity.api.env.hostRabbitmq }}
+          resources:
+            limits:
+              memory: {{ .Values.identity.api.resources.limits.memory }}
+              cpu: {{ .Values.identity.api.resources.limits.cpu }}
+            requests:
+              memory: {{ .Values.identity.api.resources.requests.memory }}
+              cpu: {{ .Values.identity.api.resources.requests.cpu }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.identity.api.service.targetPort }}
+            initialDelaySeconds: {{ .Values.identity.api.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.identity.api.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.identity.api.probes.readinessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.identity.api.probes.readinessProbe.successThreshold | default 1 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.identity.api.service.targetPort }}
+            initialDelaySeconds: {{ .Values.identity.api.probes.livenessProbe.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.identity.api.probes.livenessProbe.periodSeconds | default 20 }}
+            failureThreshold: {{ .Values.identity.api.probes.livenessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.identity.api.probes.livenessProbe.successThreshold | default 1 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.identity.api.service.name }}
+  labels:
+    app: {{ .Values.identity.api.labels.app }}
+    component: {{ .Values.identity.api.labels.component }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.identity.api.labels.app }}
+    component: {{ .Values.identity.api.labels.component }}
+  ports:
+    - port: {{ .Values.identity.api.service.port }}
+      targetPort: {{ .Values.identity.api.service.targetPort }}
+      protocol: TCP

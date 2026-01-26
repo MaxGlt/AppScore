@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.applicants.api.name }}
+  labels:
+    app: {{ .Values.applicants.api.labels.app }}
+    component: {{ .Values.applicants.api.labels.component }}
+spec:
+  replicas: {{ .Values.applicants.api.replicaCount }}
+  strategy:
+    type: {{ .Values.applicants.api.strategy.type }}
+    rollingUpdate:
+      maxSurge: {{ .Values.applicants.api.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.applicants.api.strategy.rollingUpdate.maxUnavailable }}
+  selector:
+    matchLabels:
+      app: {{ .Values.applicants.api.labels.app }}
+      component: {{ .Values.applicants.api.labels.component }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.applicants.api.labels.app }}
+        component: {{ .Values.applicants.api.labels.component }}
+    spec:
+      containers:
+        - name: {{ .Values.applicants.api.name }}
+          image: "{{ .Values.applicants.api.image.repository }}:{{ .Values.applicants.api.image.tag }}"
+          imagePullPolicy: {{ .Values.applicants.api.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.applicants.api.service.targetPort }}
+          env:
+            - name: DB_SERVER
+              value: {{ .Values.applicants.api.env.dbServer }}
+            - name: REDIS_HOST
+              value: {{ .Values.applicants.api.env.redisHost }}
+            - name: HOST_RABBITMQ
+              value: {{ .Values.applicants.api.env.hostRabbitmq }}
+          resources:
+            limits:
+              memory: {{ .Values.applicants.api.resources.limits.memory }}
+              cpu: {{ .Values.applicants.api.resources.limits.cpu }}
+            requests:
+              memory: {{ .Values.applicants.api.resources.requests.memory }}
+              cpu: {{ .Values.applicants.api.resources.requests.cpu }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.applicants.api.service.targetPort }}
+            initialDelaySeconds: {{ .Values.applicants.api.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.applicants.api.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.applicants.api.probes.readinessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.applicants.api.probes.readinessProbe.successThreshold | default 1 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.applicants.api.service.targetPort }}
+            initialDelaySeconds: {{ .Values.applicants.api.probes.livenessProbe.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.applicants.api.probes.livenessProbe.periodSeconds | default 20 }}
+            failureThreshold: {{ .Values.applicants.api.probes.livenessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.applicants.api.probes.livenessProbe.successThreshold | default 1 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.applicants.api.service.name }}
+  labels:
+    app: {{ .Values.applicants.api.labels.app }}
+    component: {{ .Values.applicants.api.labels.component }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.applicants.api.labels.app }}
+    component: {{ .Values.applicants.api.labels.component }}
+  ports:
+    - port: {{ .Values.applicants.api.service.port }}
+      targetPort: {{ .Values.applicants.api.service.targetPort }}
+      protocol: TCP

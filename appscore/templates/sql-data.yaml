@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.sql.data.name }}
+  labels:
+    app: {{ .Values.sql.data.labels.app }}
+    component: {{ .Values.sql.data.labels.component }}
+spec:
+  serviceName: {{ .Values.sql.data.service.name }}
+  replicas: {{ .Values.sql.data.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.sql.data.labels.app }}
+      component: {{ .Values.sql.data.labels.component }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.sql.data.labels.app }}
+        component: {{ .Values.sql.data.labels.component }}
+    spec:
+      containers:
+        - name: {{ .Values.sql.data.name }}
+          image: "{{ .Values.sql.data.image.repository }}:{{ .Values.sql.data.image.tag }}"
+          imagePullPolicy: {{ .Values.sql.data.image.pullPolicy }}
+          ports:
+            - name: mssql
+              containerPort: {{ .Values.sql.data.containerPort }}
+          volumeMounts:
+            - name: {{ .Values.sql.data.volumeMount.name }}
+              mountPath: {{ .Values.sql.data.volumeMount.path }}
+              subPath: {{ .Values.sql.data.volumeMount.subPath }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.sql.data.volumeMount.name }}
+      spec:
+        accessModes:
+          - {{ .Values.sql.data.volumeClaimTemplates.accessMode }}
+        resources:
+          requests:
+            storage: {{ .Values.sql.data.volumeClaimTemplates.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.sql.data.service.name }}
+  labels:
+    app: {{ .Values.sql.data.labels.app }}
+    component: {{ .Values.sql.data.labels.component }}
+spec:
+  clusterIP: None
+  selector:
+    app: {{ .Values.sql.data.labels.app }}
+    component: {{ .Values.sql.data.labels.component }}
+  ports:
+    - name: mssql
+      port: {{ .Values.sql.data.service.port }}
+      targetPort: {{ .Values.sql.data.service.targetPort }}

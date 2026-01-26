@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.user.data.name }}
+  labels:
+    app: {{ .Values.user.data.labels.app }}
+    component: {{ .Values.user.data.labels.component }}
+spec:
+  serviceName: {{ .Values.user.data.service.name }}
+  replicas: {{ .Values.user.data.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.user.data.labels.app }}
+      component: {{ .Values.user.data.labels.component }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.user.data.labels.app }}
+        component: {{ .Values.user.data.labels.component }}
+    spec:
+      containers:
+        - name: {{ .Values.user.data.name }}
+          image: "{{ .Values.user.data.image.repository }}:{{ .Values.user.data.image.tag }}"
+          imagePullPolicy: {{ .Values.user.data.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.user.data.containerPorts[0] }}
+              name: redis
+          volumeMounts:
+            - name: {{ .Values.user.data.volumeMount.name }}
+              mountPath: {{ .Values.user.data.volumeMount.path }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.user.data.volumeMount.name }}
+      spec:
+        accessModes:
+          - {{ .Values.user.data.volumeClaimTemplates.accessMode }}
+        resources:
+          requests:
+            storage: {{ .Values.user.data.volumeClaimTemplates.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.user.data.service.name }}
+  labels:
+    app: {{ .Values.user.data.labels.app }}
+    component: {{ .Values.user.data.labels.component }}
+spec:
+  clusterIP: None
+  selector:
+    app: {{ .Values.user.data.labels.app }}
+    component: {{ .Values.user.data.labels.component }}
+  ports:
+    - name: redis
+      port: {{ .Values.user.data.service.ports[0].port }}
+      targetPort: {{ .Values.user.data.service.ports[0].targetPort }}
