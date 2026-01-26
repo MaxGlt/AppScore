@@ -12,10 +12,10 @@ user_data:
     - 6379
   image:
     repository: devstrat/redis
-    tag: latest
+    tag: 2.0
     pullPolicy: IfNotPresent
   service:
-    name: user.data
+    name: user_data
     ports:
       - port: 6379
         targetPort: 6379
@@ -38,7 +38,7 @@ rabbitmq:
     - 15672   # Management UI
   image:
     repository: devstrat/rabbitmq
-    tag: latest
+    tag: 2.0
     pullPolicy: IfNotPresent
   service:
     name: rabbitmq
@@ -63,7 +63,7 @@ webmvc:
   replicaCount: 1
   image:
     repository: devstrat/web
-    tag: latest
+    tag: 2.0
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -104,8 +104,8 @@ applicants_api:
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/applicants.api
-    tag: latest
+    repository: devstrat/applicants_api
+    tag: 2.0
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -115,7 +115,7 @@ applicants_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: applicants.api
+    name: applicants_api
     port: 80
     targetPort: 8082
   strategy:
@@ -144,8 +144,8 @@ jobs_api:
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/jobs.api
-    tag: latest
+    repository: devstrat/jobs_api
+    tag: 2.0
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -155,7 +155,7 @@ jobs_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: jobs.api
+    name: jobs_api
     port: 80
     targetPort: 8083
   strategy:
@@ -184,8 +184,8 @@ identity_api:
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/identity.api
-    tag: latest
+    repository: devstrat/identity_api
+    tag: 2.0
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -195,7 +195,7 @@ identity_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: identity.api
+    name: identity_api
     port: 80
     targetPort: 8084
   strategy:
@@ -226,10 +226,10 @@ sql_data:
   containerPort: 1433
   image:
     repository: devstrat/mssql-linux
-    tag: latest
+    tag: 2.0
     pullPolicy: IfNotPresent
   service:
-    name: sql.data
+    name: sql_data
     port: 1433
     targetPort: 1433
   volumeMount:
