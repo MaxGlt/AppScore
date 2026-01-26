@@ -1,56 +1,56 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ .Values.user_data.name }}
+  name: {{ .Values.userdata.name }}
   labels:
-    app: {{ .Values.user_data.labels.app }}
-    component: {{ .Values.user_data.labels.component }}
+    app: {{ .Values.userdata.labels.app }}
+    component: {{ .Values.userdata.labels.component }}
 spec:
-  serviceName: {{ .Values.user_data.service.name }}
-  replicas: {{ .Values.user_data.replicaCount }}
+  serviceName: {{ .Values.userdata.service.name }}
+  replicas: {{ .Values.userdata.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Values.user_data.labels.app }}
-      component: {{ .Values.user_data.labels.component }}
+      app: {{ .Values.userdata.labels.app }}
+      component: {{ .Values.userdata.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.user_data.labels.app }}
-        component: {{ .Values.user_data.labels.component }}
+        app: {{ .Values.userdata.labels.app }}
+        component: {{ .Values.userdata.labels.component }}
     spec:
       containers:
         - name: redis
-          image: "{{ .Values.user_data.image.repository }}:{{ .Values.user_data.image.tag }}"
-          imagePullPolicy: {{ .Values.user_data.image.pullPolicy }}
+          image: "{{ .Values.userdata.image.repository }}:{{ .Values.userdata.image.tag }}"
+          imagePullPolicy: {{ .Values.userdata.image.pullPolicy }}
           ports:
             - name: redis
-              containerPort: {{ .Values.user_data.containerPort }}
+              containerPort: {{ .Values.userdata.containerPort }}
           volumeMounts:
-            - name: {{ .Values.user_data.volumeMount.name }}
-              mountPath: {{ .Values.user_data.volumeMount.path }}
+            - name: {{ .Values.userdata.volumeMount.name }}
+              mountPath: {{ .Values.userdata.volumeMount.path }}
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.user_data.volumeClaimTemplates.name }}
+        name: {{ .Values.userdata.volumeClaimTemplates.name }}
       spec:
         accessModes:
-          - {{ .Values.user_data.volumeClaimTemplates.accessMode }}
+          - {{ .Values.userdata.volumeClaimTemplates.accessMode }}
         resources:
           requests:
-            storage: {{ .Values.user_data.volumeClaimTemplates.storage }}
+            storage: {{ .Values.userdata.volumeClaimTemplates.storage }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.user_data.service.name }}
+  name: {{ .Values.userdata.service.name }}
   labels:
-    app: {{ .Values.user_data.labels.app }}
-    component: {{ .Values.user_data.labels.component }}
+    app: {{ .Values.userdata.labels.app }}
+    component: {{ .Values.userdata.labels.component }}
 spec:
   clusterIP: None
   selector:
-    app: {{ .Values.user_data.labels.app }}
-    component: {{ .Values.user_data.labels.component }}
+    app: {{ .Values.userdata.labels.app }}
+    component: {{ .Values.userdata.labels.component }}
   ports:
     - name: redis
-      port: {{ .Values.user_data.service.port }}
-      targetPort: {{ .Values.user_data.service.targetPort }}
+      port: {{ .Values.userdata.service.port }}
+      targetPort: {{ .Values.userdata.service.targetPort }}

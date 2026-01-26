@@ -82,12 +82,12 @@ helm history appscore -n appscore
 7. Ordre de démarrage attendu
 
 ```sh
-1. sql_data (StatefulSet)
-2. user_data (Redis)
+1. sqldata (StatefulSet)
+2. userdata (Redis)
 3. rabbitmq (StatefulSet)
-4. applicants_api (3 pods)
-5. jobs_api (3 pods)
-6. identity_api (3 pods)
+4. applicantsapi (3 pods)
+5. jobsapi (3 pods)
+6. identityapi (3 pods)
 7. webmvc (3-6 pods HPA)
 ```
 

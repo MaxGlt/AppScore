@@ -1,77 +1,77 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.identity_api.name }}
+  name: {{ .Values.identityapi.name }}
   labels:
-    app: {{ .Values.identity_api.labels.app }}
-    component: {{ .Values.identity_api.labels.component }}
+    app: {{ .Values.identityapi.labels.app }}
+    component: {{ .Values.identityapi.labels.component }}
 spec:
-  replicas: {{ .Values.identity_api.replicaCount }}
+  replicas: {{ .Values.identityapi.replicaCount }}
   strategy:
-    type: {{ .Values.identity_api.strategy.type }}
+    type: {{ .Values.identityapi.strategy.type }}
     rollingUpdate:
-      maxSurge: {{ .Values.identity_api.strategy.rollingUpdate.maxSurge }}
-      maxUnavailable: {{ .Values.identity_api.strategy.rollingUpdate.maxUnavailable }}
+      maxSurge: {{ .Values.identityapi.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.identityapi.strategy.rollingUpdate.maxUnavailable }}
   selector:
     matchLabels:
-      app: {{ .Values.identity_api.labels.app }}
-      component: {{ .Values.identity_api.labels.component }}
+      app: {{ .Values.identityapi.labels.app }}
+      component: {{ .Values.identityapi.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.identity_api.labels.app }}
-        component: {{ .Values.identity_api.labels.component }}
+        app: {{ .Values.identityapi.labels.app }}
+        component: {{ .Values.identityapi.labels.component }}
     spec:
       containers:
-        - name: identity_api
-          image: "{{ .Values.identity_api.image.repository }}:{{ .Values.identity_api.image.tag }}"
-          imagePullPolicy: {{ .Values.identity_api.image.pullPolicy }}
+        - name: identityapi
+          image: "{{ .Values.identityapi.image.repository }}:{{ .Values.identityapi.image.tag }}"
+          imagePullPolicy: {{ .Values.identityapi.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.identity_api.service.targetPort }}
+            - containerPort: {{ .Values.identityapi.service.targetPort }}
           env:
             - name: DB_SERVER
-              value: {{ .Values.identity_api.env.dbServer }}
+              value: {{ .Values.identityapi.env.dbServer }}
             - name: REDIS_HOST
-              value: {{ .Values.identity_api.env.redisHost }}
+              value: {{ .Values.identityapi.env.redisHost }}
             - name: HOST_RABBITMQ
-              value: {{ .Values.identity_api.env.hostRabbitmq }}
+              value: {{ .Values.identityapi.env.hostRabbitmq }}
           resources:
             limits:
-              memory: {{ .Values.identity_api.resources.limits.memory }}
-              cpu: {{ .Values.identity_api.resources.limits.cpu }}
+              memory: {{ .Values.identityapi.resources.limits.memory }}
+              cpu: {{ .Values.identityapi.resources.limits.cpu }}
             requests:
-              memory: {{ .Values.identity_api.resources.requests.memory }}
-              cpu: {{ .Values.identity_api.resources.requests.cpu }}
+              memory: {{ .Values.identityapi.resources.requests.memory }}
+              cpu: {{ .Values.identityapi.resources.requests.cpu }}
           readinessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.identity_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.identity_api.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.identity_api.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.identity_api.probes.readinessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.identity_api.probes.readinessProbe.successThreshold | default 1 }}
+              port: {{ .Values.identityapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.identityapi.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.identityapi.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.identityapi.probes.readinessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.identityapi.probes.readinessProbe.successThreshold | default 1 }}
           livenessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.identity_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.identity_api.probes.livenessProbe.initialDelaySeconds | default 30 }}
-            periodSeconds: {{ .Values.identity_api.probes.livenessProbe.periodSeconds | default 20 }}
-            failureThreshold: {{ .Values.identity_api.probes.livenessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.identity_api.probes.livenessProbe.successThreshold | default 1 }}
+              port: {{ .Values.identityapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.identityapi.probes.livenessProbe.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.identityapi.probes.livenessProbe.periodSeconds | default 20 }}
+            failureThreshold: {{ .Values.identityapi.probes.livenessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.identityapi.probes.livenessProbe.successThreshold | default 1 }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.identity_api.service.name }}
+  name: {{ .Values.identityapi.service.name }}
   labels:
-    app: {{ .Values.identity_api.labels.app }}
-    component: {{ .Values.identity_api.labels.component }}
+    app: {{ .Values.identityapi.labels.app }}
+    component: {{ .Values.identityapi.labels.component }}
 spec:
   type: ClusterIP
   selector:
-    app: {{ .Values.identity_api.labels.app }}
-    component: {{ .Values.identity_api.labels.component }}
+    app: {{ .Values.identityapi.labels.app }}
+    component: {{ .Values.identityapi.labels.component }}
   ports:
-    - port: {{ .Values.identity_api.service.port }}
-      targetPort: {{ .Values.identity_api.service.targetPort }}
+    - port: {{ .Values.identityapi.service.port }}
+      targetPort: {{ .Values.identityapi.service.targetPort }}
       protocol: TCP

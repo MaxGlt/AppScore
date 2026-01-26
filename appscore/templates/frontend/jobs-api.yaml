@@ -1,40 +1,40 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.jobs_api.name }}
+  name: {{ .Values.jobsapi.name }}
   labels:
-    app: {{ .Values.jobs_api.labels.app }}
-    component: {{ .Values.jobs_api.labels.component }}
+    app: {{ .Values.jobsapi.labels.app }}
+    component: {{ .Values.jobsapi.labels.component }}
 spec:
-  replicas: {{ .Values.jobs_api.replicaCount }}
+  replicas: {{ .Values.jobsapi.replicaCount }}
   strategy:
-    type: {{ .Values.jobs_api.strategy.type }}
+    type: {{ .Values.jobsapi.strategy.type }}
     rollingUpdate:
-      maxSurge: {{ .Values.jobs_api.strategy.rollingUpdate.maxSurge }}
-      maxUnavailable: {{ .Values.jobs_api.strategy.rollingUpdate.maxUnavailable }}
+      maxSurge: {{ .Values.jobsapi.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.jobsapi.strategy.rollingUpdate.maxUnavailable }}
   selector:
     matchLabels:
-      app: {{ .Values.jobs_api.labels.app }}
-      component: {{ .Values.jobs_api.labels.component }}
+      app: {{ .Values.jobsapi.labels.app }}
+      component: {{ .Values.jobsapi.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.jobs_api.labels.app }}
-        component: {{ .Values.jobs_api.labels.component }}
+        app: {{ .Values.jobsapi.labels.app }}
+        component: {{ .Values.jobsapi.labels.component }}
     spec:
       containers:
-        - name: jobs_api
-          image: "{{ .Values.jobs_api.image.repository }}:{{ .Values.jobs_api.image.tag }}"
-          imagePullPolicy: {{ .Values.jobs_api.image.pullPolicy }}
+        - name: jobsapi
+          image: "{{ .Values.jobsapi.image.repository }}:{{ .Values.jobsapi.image.tag }}"
+          imagePullPolicy: {{ .Values.jobsapi.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.jobs_api.service.targetPort }}
+            - containerPort: {{ .Values.jobsapi.service.targetPort }}
           env:
             - name: DB_SERVER
-              value: {{ .Values.jobs_api.env.dbServer }}
+              value: {{ .Values.jobsapi.env.dbServer }}
             - name: REDIS_HOST
-              value: {{ .Values.jobs_api.env.redisHost }}
+              value: {{ .Values.jobsapi.env.redisHost }}
             - name: HOST_RABBITMQ
-              value: {{ .Values.jobs_api.env.hostRabbitmq }}
+              value: {{ .Values.jobsapi.env.hostRabbitmq }}
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:
@@ -42,41 +42,41 @@ spec:
                   key: jobs_connection_string
           resources:
             limits:
-              memory: {{ .Values.jobs_api.resources.limits.memory }}
-              cpu: {{ .Values.jobs_api.resources.limits.cpu }}
+              memory: {{ .Values.jobsapi.resources.limits.memory }}
+              cpu: {{ .Values.jobsapi.resources.limits.cpu }}
             requests:
-              memory: {{ .Values.jobs_api.resources.requests.memory }}
-              cpu: {{ .Values.jobs_api.resources.requests.cpu }}
+              memory: {{ .Values.jobsapi.resources.requests.memory }}
+              cpu: {{ .Values.jobsapi.resources.requests.cpu }}
           readinessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.jobs_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.jobs_api.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.jobs_api.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.jobs_api.probes.readinessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.jobs_api.probes.readinessProbe.successThreshold | default 1 }}
+              port: {{ .Values.jobsapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.jobsapi.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.jobsapi.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.jobsapi.probes.readinessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.jobsapi.probes.readinessProbe.successThreshold | default 1 }}
           livenessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.jobs_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.jobs_api.probes.livenessProbe.initialDelaySeconds | default 30 }}
-            periodSeconds: {{ .Values.jobs_api.probes.livenessProbe.periodSeconds | default 20 }}
-            failureThreshold: {{ .Values.jobs_api.probes.livenessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.jobs_api.probes.livenessProbe.successThreshold | default 1 }}
+              port: {{ .Values.jobsapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.jobsapi.probes.livenessProbe.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.jobsapi.probes.livenessProbe.periodSeconds | default 20 }}
+            failureThreshold: {{ .Values.jobsapi.probes.livenessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.jobsapi.probes.livenessProbe.successThreshold | default 1 }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.jobs_api.service.name }}
+  name: {{ .Values.jobsapi.service.name }}
   labels:
-    app: {{ .Values.jobs_api.labels.app }}
-    component: {{ .Values.jobs_api.labels.component }}
+    app: {{ .Values.jobsapi.labels.app }}
+    component: {{ .Values.jobsapi.labels.component }}
 spec:
   type: ClusterIP
   selector:
-    app: {{ .Values.jobs_api.labels.app }}
-    component: {{ .Values.jobs_api.labels.component }}
+    app: {{ .Values.jobsapi.labels.app }}
+    component: {{ .Values.jobsapi.labels.component }}
   ports:
-    - port: {{ .Values.jobs_api.service.port }}
-      targetPort: {{ .Values.jobs_api.service.targetPort }}
+    - port: {{ .Values.jobsapi.service.port }}
+      targetPort: {{ .Values.jobsapi.service.targetPort }}
       protocol: TCP

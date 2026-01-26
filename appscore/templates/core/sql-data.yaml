@@ -1,57 +1,57 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ .Values.sql_data.name }}
+  name: {{ .Values.sqldata.name }}
   labels:
-    app: {{ .Values.sql_data.labels.app }}
-    component: {{ .Values.sql_data.labels.component }}
+    app: {{ .Values.sqldata.labels.app }}
+    component: {{ .Values.sqldata.labels.component }}
 spec:
-  serviceName: {{ .Values.sql_data.service.name }}
-  replicas: {{ .Values.sql_data.replicaCount }}
+  serviceName: {{ .Values.sqldata.service.name }}
+  replicas: {{ .Values.sqldata.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Values.sql_data.labels.app }}
-      component: {{ .Values.sql_data.labels.component }}
+      app: {{ .Values.sqldata.labels.app }}
+      component: {{ .Values.sqldata.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.sql_data.labels.app }}
-        component: {{ .Values.sql_data.labels.component }}
+        app: {{ .Values.sqldata.labels.app }}
+        component: {{ .Values.sqldata.labels.component }}
     spec:
       containers:
         - name: mssql
-          image: "{{ .Values.sql_data.image.repository }}:{{ .Values.sql_data.image.tag }}"
-          imagePullPolicy: {{ .Values.sql_data.image.pullPolicy }}
+          image: "{{ .Values.sqldata.image.repository }}:{{ .Values.sqldata.image.tag }}"
+          imagePullPolicy: {{ .Values.sqldata.image.pullPolicy }}
           ports:
             - name: mssql
-              containerPort: {{ .Values.sql_data.containerPort }}
+              containerPort: {{ .Values.sqldata.containerPort }}
           volumeMounts:
-            - name: {{ .Values.sql_data.volumeMount.name }}
-              mountPath: {{ .Values.sql_data.volumeMount.path }}
-              subPath: {{ .Values.sql_data.volumeMount.subPath }}
+            - name: {{ .Values.sqldata.volumeMount.name }}
+              mountPath: {{ .Values.sqldata.volumeMount.path }}
+              subPath: {{ .Values.sqldata.volumeMount.subPath }}
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.sql_data.volumeClaimTemplates.name }}
+        name: {{ .Values.sqldata.volumeClaimTemplates.name }}
       spec:
         accessModes:
-          - {{ .Values.sql_data.volumeClaimTemplates.accessMode }}
+          - {{ .Values.sqldata.volumeClaimTemplates.accessMode }}
         resources:
           requests:
-            storage: {{ .Values.sql_data.volumeClaimTemplates.storage }}
+            storage: {{ .Values.sqldata.volumeClaimTemplates.storage }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.sql_data.service.name }}
+  name: {{ .Values.sqldata.service.name }}
   labels:
-    app: {{ .Values.sql_data.labels.app }}
-    component: {{ .Values.sql_data.labels.component }}
+    app: {{ .Values.sqldata.labels.app }}
+    component: {{ .Values.sqldata.labels.component }}
 spec:
   clusterIP: None
   selector:
-    app: {{ .Values.sql_data.labels.app }}
-    component: {{ .Values.sql_data.labels.component }}
+    app: {{ .Values.sqldata.labels.app }}
+    component: {{ .Values.sqldata.labels.component }}
   ports:
     - name: mssql
-      port: {{ .Values.sql_data.service.port }}
-      targetPort: {{ .Values.sql_data.service.targetPort }}
+      port: {{ .Values.sqldata.service.port }}
+      targetPort: {{ .Values.sqldata.service.targetPort }}

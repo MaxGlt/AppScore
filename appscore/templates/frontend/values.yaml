@@ -40,14 +40,14 @@ webmvc:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
 
-applicants_api:
-  name: applicants_api
+applicantsapi:
+  name: applicantsapi
   labels:
-    app: applicants_api
+    app: applicantsapi
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/applicants_api
+    repository: devstrat/applicantsapi
     tag: 1.0
     pullPolicy: IfNotPresent
   resources:
@@ -58,7 +58,7 @@ applicants_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: applicants_api
+    name: applicantsapi
     port: 80
     targetPort: 8082
   strategy:
@@ -67,8 +67,8 @@ applicants_api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql_data
-    redisHost: user_data
+    dbServer: sqldata
+    redisHost: userdata
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -80,14 +80,14 @@ applicants_api:
       failureThreshold: 3
       successThreshold: 1
 
-jobs_api:
-  name: jobs_api
+jobsapi:
+  name: jobsapi
   labels:
-    app: jobs_api
+    app: jobsapi
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/jobs_api
+    repository: devstrat/jobsapi
     tag: 1.0
     pullPolicy: IfNotPresent
   resources:
@@ -98,7 +98,7 @@ jobs_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: jobs_api
+    name: jobsapi
     port: 80
     targetPort: 8083
   strategy:
@@ -107,8 +107,8 @@ jobs_api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql_data
-    redisHost: user_data
+    dbServer: sqldata
+    redisHost: userdata
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -120,14 +120,14 @@ jobs_api:
       failureThreshold: 3
       successThreshold: 1
 
-identity_api:
-  name: identity_api
+identityapi:
+  name: identityapi
   labels:
-    app: identity_api
+    app: identityapi
     component: api
   replicaCount: 3
   image:
-    repository: devstrat/identity_api
+    repository: devstrat/identityapi
     tag: 1.0
     pullPolicy: IfNotPresent
   resources:
@@ -138,7 +138,7 @@ identity_api:
       memory: 500Mi
       cpu: "0.5"
   service:
-    name: identity_api
+    name: identityapi
     port: 80
     targetPort: 8084
   strategy:
@@ -147,8 +147,8 @@ identity_api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql_data
-    redisHost: user_data
+    dbServer: sqldata
+    redisHost: userdata
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -156,6 +156,6 @@ identity_api:
       periodSeconds: 10
     livenessProbe:
       initialDelaySeconds: 30
-      periodSeconds: 20
+      periodSeconds: 20 
       failureThreshold: 3
       successThreshold: 1

@@ -2,10 +2,10 @@ global:
   secret:
     name: db-connection-secret
 
-user_data:
-  name: user_data
+userdata:
+  name: userdata
   labels:
-    app: user_data
+    app: userdata
     component: cache
   replicaCount: 1
   containerPorts: 
@@ -15,7 +15,7 @@ user_data:
     tag: latest
     pullPolicy: IfNotPresent
   service:
-    name: user_data
+    name: userdata
     ports:
       - port: 6379
         targetPort: 6379
@@ -55,26 +55,26 @@ rabbitmq:
     storage: 10Gi
     accessMode: ReadWriteOnce
 
-sql_data:
-  name: sql_data
+sqldata:
+  name: sqldata
   labels:
-    app: sql_data
+    app: sqldata
     component: database
   replicaCount: 1
   containerPort: 1433
   image:
-    repository: devstrat/sql_data
+    repository: devstrat/sqldata
     tag: 1.0
     pullPolicy: IfNotPresent
   service:
-    name: sql_data
+    name: sqldata
     port: 1433
     targetPort: 1433
   volumeMount:
-    name: mssql_data
+    name: mssqldata
     path: /var/opt/mssql
     subPath: data
   volumeClaimTemplates:
-    name: mssql_data
+    name: mssqldata
     storage: 10Gi
     accessMode: ReadWriteOnce

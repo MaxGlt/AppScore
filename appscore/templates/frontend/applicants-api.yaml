@@ -1,40 +1,40 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.applicants_api.name }}
+  name: {{ .Values.applicantsapi.name }}
   labels:
-    app: {{ .Values.applicants_api.labels.app }}
-    component: {{ .Values.applicants_api.labels.component }}
+    app: {{ .Values.applicantsapi.labels.app }}
+    component: {{ .Values.applicantsapi.labels.component }}
 spec:
-  replicas: {{ .Values.applicants_api.replicaCount }}
+  replicas: {{ .Values.applicantsapi.replicaCount }}
   strategy:
-    type: {{ .Values.applicants_api.strategy.type }}
+    type: {{ .Values.applicantsapi.strategy.type }}
     rollingUpdate:
-      maxSurge: {{ .Values.applicants_api.strategy.rollingUpdate.maxSurge }}
-      maxUnavailable: {{ .Values.applicants_api.strategy.rollingUpdate.maxUnavailable }}
+      maxSurge: {{ .Values.applicantsapi.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.applicantsapi.strategy.rollingUpdate.maxUnavailable }}
   selector:
     matchLabels:
-      app: {{ .Values.applicants_api.labels.app }}
-      component: {{ .Values.applicants_api.labels.component }}
+      app: {{ .Values.applicantsapi.labels.app }}
+      component: {{ .Values.applicantsapi.labels.component }}
   template:
     metadata:
       labels:
-        app: {{ .Values.applicants_api.labels.app }}
-        component: {{ .Values.applicants_api.labels.component }}
+        app: {{ .Values.applicantsapi.labels.app }}
+        component: {{ .Values.applicantsapi.labels.component }}
     spec:
       containers:
-        - name: {{ .Values.applicants_api.name }}
-          image: "{{ .Values.applicants_api.image.repository }}:{{ .Values.applicants_api.image.tag }}"
-          imagePullPolicy: {{ .Values.applicants_api.image.pullPolicy }}
+        - name: {{ .Values.applicantsapi.name }}
+          image: "{{ .Values.applicantsapi.image.repository }}:{{ .Values.applicantsapi.image.tag }}"
+          imagePullPolicy: {{ .Values.applicantsapi.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.applicants_api.service.targetPort }}
+            - containerPort: {{ .Values.applicantsapi.service.targetPort }}
           env:
             - name: DB_SERVER
-              value: {{ .Values.applicants_api.env.dbServer }}
+              value: {{ .Values.applicantsapi.env.dbServer }}
             - name: REDIS_HOST
-              value: {{ .Values.applicants_api.env.redisHost }}
+              value: {{ .Values.applicantsapi.env.redisHost }}
             - name: HOST_RABBITMQ
-              value: {{ .Values.applicants_api.env.hostRabbitmq }}
+              value: {{ .Values.applicantsapi.env.hostRabbitmq }}
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:
@@ -42,41 +42,41 @@ spec:
                   key: applicants_connection_string
           resources:
             limits:
-              memory: {{ .Values.applicants_api.resources.limits.memory }}
-              cpu: {{ .Values.applicants_api.resources.limits.cpu }}
+              memory: {{ .Values.applicantsapi.resources.limits.memory }}
+              cpu: {{ .Values.applicantsapi.resources.limits.cpu }}
             requests:
-              memory: {{ .Values.applicants_api.resources.requests.memory }}
-              cpu: {{ .Values.applicants_api.resources.requests.cpu }}
+              memory: {{ .Values.applicantsapi.resources.requests.memory }}
+              cpu: {{ .Values.applicantsapi.resources.requests.cpu }}
           readinessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.applicants_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.applicants_api.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.applicants_api.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.applicants_api.probes.readinessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.applicants_api.probes.readinessProbe.successThreshold | default 1 }}
+              port: {{ .Values.applicantsapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.applicantsapi.probes.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.applicantsapi.probes.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.applicantsapi.probes.readinessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.applicantsapi.probes.readinessProbe.successThreshold | default 1 }}
           livenessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.applicants_api.service.targetPort }}
-            initialDelaySeconds: {{ .Values.applicants_api.probes.livenessProbe.initialDelaySeconds | default 30 }}
-            periodSeconds: {{ .Values.applicants_api.probes.livenessProbe.periodSeconds | default 20 }}
-            failureThreshold: {{ .Values.applicants_api.probes.livenessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.applicants_api.probes.livenessProbe.successThreshold | default 1 }}
+              port: {{ .Values.applicantsapi.service.targetPort }}
+            initialDelaySeconds: {{ .Values.applicantsapi.probes.livenessProbe.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.applicantsapi.probes.livenessProbe.periodSeconds | default 20 }}
+            failureThreshold: {{ .Values.applicantsapi.probes.livenessProbe.failureThreshold | default 3 }}
+            successThreshold: {{ .Values.applicantsapi.probes.livenessProbe.successThreshold | default 1 }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.applicants_api.service.name }}
+  name: {{ .Values.applicantsapi.service.name }}
   labels:
-    app: {{ .Values.applicants_api.labels.app }}
-    component: {{ .Values.applicants_api.labels.component }}
+    app: {{ .Values.applicantsapi.labels.app }}
+    component: {{ .Values.applicantsapi.labels.component }}
 spec:
   type: ClusterIP
   selector:
-    app: {{ .Values.applicants_api.labels.app }}
-    component: {{ .Values.applicants_api.labels.component }}
+    app: {{ .Values.applicantsapi.labels.app }}
+    component: {{ .Values.applicantsapi.labels.component }}
   ports:
-    - port: {{ .Values.applicants_api.service.port }}
-      targetPort: {{ .Values.applicants_api.service.targetPort }}
+    - port: {{ .Values.applicantsapi.service.port }}
+      targetPort: {{ .Values.applicantsapi.service.targetPort }}
       protocol: TCP
