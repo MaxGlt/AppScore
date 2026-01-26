@@ -35,6 +35,11 @@ spec:
               value: {{ .Values.applicants.api.env.redisHost }}
             - name: HOST_RABBITMQ
               value: {{ .Values.applicants.api.env.hostRabbitmq }}
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secret.name | default "db-connection-secret" }}
+                  key: jobs-connection-string
           resources:
             limits:
               memory: {{ .Values.applicants.api.resources.limits.memory }}

@@ -30,11 +30,16 @@ spec:
             - containerPort: {{ .Values.jobs.api.service.targetPort }}
           env:
             - name: DB_SERVER
-              value: {{ .Values.jobs.api.env.dbServer }}
+              value: {{ .Values.applicants.api.env.dbServer }}
             - name: REDIS_HOST
-              value: {{ .Values.jobs.api.env.redisHost }}
+              value: {{ .Values.applicants.api.env.redisHost }}
             - name: HOST_RABBITMQ
-              value: {{ .Values.jobs.api.env.hostRabbitmq }}
+              value: {{ .Values.applicants.api.env.hostRabbitmq }}
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secret.name | default "db-connection-secret" }}
+                  key: applicants-connection-string
           resources:
             limits:
               memory: {{ .Values.jobs.api.resources.limits.memory }}

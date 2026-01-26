@@ -1,3 +1,7 @@
+global:
+  secret:
+    name: db-connection-secret
+
 user.data:
   name: user.data
   labels:
@@ -19,6 +23,7 @@ user.data:
     name: redis-data
     path: /data
   volumeClaimTemplates:
+    name: redis-data
     storage: 10Gi
     accessMode: ReadWriteOnce
 
@@ -46,6 +51,7 @@ rabbitmq:
     name: rabbitmq-data
     path: /var/lib/rabbitmq
   volumeClaimTemplates:
+    name: rabbitmq-data
     storage: 10Gi
     accessMode: ReadWriteOnce
 
@@ -227,9 +233,10 @@ sql.data:
     port: 1433
     targetPort: 1433
   volumeMount:
-    name: sql-data
+    name: mssql-data
     path: /var/opt/mssql
     subPath: data
   volumeClaimTemplates:
+    name: mssql-data
     storage: 10Gi
     accessMode: ReadWriteOnce

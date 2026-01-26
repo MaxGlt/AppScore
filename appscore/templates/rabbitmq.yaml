@@ -32,7 +32,7 @@ spec:
               mountPath: {{ .Values.rabbitmq.volumeMount.path }}
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.rabbitmq.volumeMount.name }}
+        name: {{ .Values.rabbitmq.volumeClaimTemplates.name }}
       spec:
         accessModes:
           - {{ .Values.rabbitmq.volumeClaimTemplates.accessMode }}

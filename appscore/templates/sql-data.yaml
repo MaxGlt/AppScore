@@ -31,7 +31,7 @@ spec:
               subPath: {{ .Values.sql.data.volumeMount.subPath }}
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.sql.data.volumeMount.name }}
+        name: {{ .Values.sql.data.volumeClaimTemplates.name }}
       spec:
         accessModes:
           - {{ .Values.sql.data.volumeClaimTemplates.accessMode }}

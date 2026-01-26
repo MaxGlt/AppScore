@@ -30,7 +30,7 @@ spec:
               mountPath: {{ .Values.user.data.volumeMount.path }}
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.user.data.volumeMount.name }}
+        name: {{ .Values.user.data.volumeClaimTemplates.name }}
       spec:
         accessModes:
           - {{ .Values.user.data.volumeClaimTemplates.accessMode }}
