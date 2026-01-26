@@ -47,6 +47,19 @@ rabbitmq:
         targetPort: 5672
       - port: 15672
         targetPort: 15672
+  extraEnvVars:
+    - name: RABBITMQ_DEFAULT_USER
+      value: "guest"
+    - name: RABBITMQ_DEFAULT_PASS  
+      value: "guest"
+  extraVolumeMounts:
+    - name: rabbitmq-config
+      mountPath: /etc/rabbitmq/conf.d/00-guest.conf
+      subPath: guest.conf
+  extraVolumes:
+    - name: rabbitmq-config
+      configMap:
+        name: rabbitmq-guest-config
   volumeMount:
     name: rabbitmq-data
     path: /var/lib/rabbitmq

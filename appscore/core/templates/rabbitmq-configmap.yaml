@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-guest-config
+  labels:
+    app: {{ .Values.rabbitmq.labels.app }}
+    component: {{ .Values.rabbitmq.labels.component }}
+data:
+  guest.conf: |
+    loopback_users.guest = false
