@@ -19,7 +19,7 @@ spec:
         component: {{ .Values.rabbitmq.labels.component }}
     spec:
       containers:
-        - name: {{ .Values.rabbitmq.name }}
+        - name: rabbitmq
           image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
           imagePullPolicy: {{ .Values.rabbitmq.image.pullPolicy }}
           ports:

@@ -23,7 +23,7 @@ spec:
         component: {{ .Values.webmvc.labels.component }}
     spec:
       containers:
-        - name: {{ .Values.webmvc.name }}
+        - name: webmvc
           image: "{{ .Values.webmvc.image.repository }}:{{ .Values.webmvc.image.tag }}"
           imagePullPolicy: {{ .Values.webmvc.image.pullPolicy }}
           resources:

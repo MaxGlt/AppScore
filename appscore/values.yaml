@@ -2,21 +2,23 @@ global:
   secret:
     name: db-connection-secret
 
-user.data:
-  name: user.data
+user_data:
+  name: user_data
   labels:
-    app: user.data
+    app: user_data
     component: cache
   replicaCount: 1
-  containerPort: 6379
+  containerPorts: 
+    - 6379
   image:
     repository: devstrat/redis
     tag: latest
     pullPolicy: IfNotPresent
   service:
-    name: redis
-    port: 6379
-    targetPort: 6379
+    name: user.data
+    ports:
+      - port: 6379
+        targetPort: 6379
   volumeMount:
     name: redis-data
     path: /data
@@ -95,10 +97,10 @@ webmvc:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
 
-applicants.api:
-  name: applicants.api
+applicants_api:
+  name: applicants_api
   labels:
-    app: applicants.api
+    app: applicants_api
     component: api
   replicaCount: 3
   image:
@@ -122,8 +124,8 @@ applicants.api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql.data
-    redisHost: user.data
+    dbServer: sql_data
+    redisHost: user_data
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -135,10 +137,10 @@ applicants.api:
       failureThreshold: 3
       successThreshold: 1
 
-jobs.api:
-  name: jobs.api
+jobs_api:
+  name: jobs_api
   labels:
-    app: jobs.api
+    app: jobs_api
     component: api
   replicaCount: 3
   image:
@@ -162,8 +164,8 @@ jobs.api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql.data
-    redisHost: user.data
+    dbServer: sql_data
+    redisHost: user_data
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -175,10 +177,10 @@ jobs.api:
       failureThreshold: 3
       successThreshold: 1
 
-identity.api:
-  name: identity.api
+identity_api:
+  name: identity_api
   labels:
-    app: identity.api
+    app: identity_api
     component: api
   replicaCount: 3
   image:
@@ -202,8 +204,8 @@ identity.api:
       maxSurge: 1
       maxUnavailable: 1
   env:
-    dbServer: sql.data
-    redisHost: user.data
+    dbServer: sql_data
+    redisHost: user_data
     hostRabbitmq: rabbitmq
   probes:
     readinessProbe:
@@ -215,10 +217,10 @@ identity.api:
       failureThreshold: 3
       successThreshold: 1
 
-sql.data:
-  name: sql.data
+sql_data:
+  name: sql_data
   labels:
-    app: sql.data
+    app: sql_data
     component: database
   replicaCount: 1
   containerPort: 1433
@@ -231,10 +233,10 @@ sql.data:
     port: 1433
     targetPort: 1433
   volumeMount:
-    name: mssql-data
+    name: mssql_data
     path: /var/opt/mssql
     subPath: data
   volumeClaimTemplates:
-    name: mssql-data
+    name: mssql_data
     storage: 10Gi
     accessMode: ReadWriteOnce
