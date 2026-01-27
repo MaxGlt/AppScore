@@ -63,22 +63,26 @@ kubectl port-forward svc/webmvc 8080:80 -n appscore
 
 ```sh
 # Mise à jour
-helm upgrade appscore . -n appscore
+helm upgrade appscore-core ./core -n appscore
+helm upgrade appscore-apps ./frontend -n appscore
 ```
 
 ```sh
 # Rollback
-helm rollback appscore 1 -n appscore
+helm rollback appscore-core 1 -n appscore
+helm rollback appscore-apps 1 -n appscore
 ```
 
 ```sh
 # Désinstaller
-helm uninstall appscore -n appscore
+helm uninstall appscore-core -n appscore
+helm uninstall appscore-apps -n appscore
 ```
 
 ```sh
 # Historique
-helm history appscore -n appscore
+helm history appscore-core -n appscore
+helm history appscore-apps -n appscore
 ```
 
 7. Ordre de démarrage attendu
@@ -97,4 +101,6 @@ helm history appscore -n appscore
 
 ```sh
 kubectl get events -n appscore --sort-by=.lastTimestamp
+kubectl describe pod <pod_name> -n appscore
+kubectl get pods -n appscore -o wide
 ```
