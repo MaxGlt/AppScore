@@ -18,29 +18,6 @@ spec:
         app: {{ .Values.rabbitmq.labels.app }}
         component: {{ .Values.rabbitmq.labels.component }}
     spec:
-      initContainers:
-        - name: rabbitmq-init
-          image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
-          command: ['sh', '-c']
-          args:
-            - |
-              echo "Waiting for RabbitMQ..."
-              until rabbitmqctl status > /dev/null 2>&1; do
-                echo "RabbitMQ not ready, waiting 5s..."
-                sleep 5
-              done
-              echo "RabbitMQ ready, setting guest permissions..."
-              rabbitmqctl set_permissions -p / guest ".*" ".*" ".*" || true
-              echo "Guest permissions OK!"
-          volumeMounts:
-            - name: {{ .Values.rabbitmq.volumeMount.name }}
-              mountPath: {{ .Values.rabbitmq.volumeMount.path }}
-            {{- range .Values.rabbitmq.extraVolumeMounts }}
-            - name: {{ .name }}
-              mountPath: {{ .mountPath }}
-              subPath: {{ .subPath | default "" | quote }}
-            {{- end }}
-      
       containers:
         - name: rabbitmq
           image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
@@ -50,27 +27,9 @@ spec:
             - name: port-{{ . }}
               containerPort: {{ . }}
             {{- end }}
-          env:
-            {{- range .Values.rabbitmq.extraEnvVars }}
-            - name: {{ .name }}
-              value: {{ .value | quote }}
-            {{- end }}
           volumeMounts:
             - name: {{ .Values.rabbitmq.volumeMount.name }}
               mountPath: {{ .Values.rabbitmq.volumeMount.path }}
-            {{- range .Values.rabbitmq.extraVolumeMounts }}
-            - name: {{ .name }}
-              mountPath: {{ .mountPath }}
-              subPath: {{ .subPath | default "" | quote }}
-            {{- end }}
-      
-      volumes:
-        {{- range .Values.rabbitmq.extraVolumes }}
-        - name: {{ .name }}
-          configMap:
-            name: {{ .configMap.name }}
-        {{- end }}
-  
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.rabbitmq.volumeClaimTemplates.name }}
@@ -80,7 +39,6 @@ spec:
         resources:
           requests:
             storage: {{ .Values.rabbitmq.volumeClaimTemplates.storage }}
-
 ---
 apiVersion: v1
 kind: Service
@@ -95,8 +53,9 @@ spec:
     app: {{ .Values.rabbitmq.labels.app }}
     component: {{ .Values.rabbitmq.labels.component }}
   ports:
-    {{- range .Values.rabbitmq.service.ports }}
-    - name: port-{{ .port }}
-      port: {{ .port }}
-      targetPort: {{ .targetPort }}
+    {{- $ports := .Values.rabbitmq.service.ports }}
+    {{- range $i, $p := $ports }}
+    - name: port-{{ $p.port }}
+      port: {{ $p.port }}
+      targetPort: {{ $p.targetPort }}
     {{- end }}

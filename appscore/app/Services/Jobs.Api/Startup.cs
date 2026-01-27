@@ -1,5 +1,6 @@
-﻿ 
-using System;
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Jobs.Api.Services;
@@ -21,10 +22,8 @@ namespace Jobs.Api
         }
 
         public IContainer ApplicationContainer { get; private set; }
-
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
             services.AddMvc();
@@ -32,31 +31,28 @@ namespace Jobs.Api
 
             var builder = new ContainerBuilder();
             builder.Register(c =>
+            {
+                return Bus.Factory.CreateUsingRabbitMq(sbc =>
                 {
-                    return Bus.Factory.CreateUsingRabbitMq(sbc =>
+                    sbc.Host(Configuration["HostRabbitmq"], "/", h =>
                     {
-                        sbc.Host(Configuration["HostRabbitmq"], "/", h =>
-                        {
-                            h.Username("guest");
-                            h.Password("guest");
-                        });
-
-                        sbc.ExchangeType = ExchangeType.Fanout;
+                        h.Username("guest");
+                        h.Password("guest");
                     });
-                })
-                .As<IBusControl>()
-                .As<IBus>()
-                .As<IPublishEndpoint>()
-                .SingleInstance();
+                    sbc.ExchangeType = ExchangeType.Fanout;
+                });
+            })
+            .As<IBusControl>()
+            .As<IBus>()
+            .As<IPublishEndpoint>()
+            .SingleInstance();
 
             builder.Populate(services);
             ApplicationContainer = builder.Build();
-
             return new AutofacServiceProvider(ApplicationContainer);
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime lifetime)
+        public async void Configure(IApplicationBuilder app, IHostingEnvironment env, IApplicationLifetime lifetime)
         {
             if (env.IsDevelopment())
             {
@@ -66,8 +62,40 @@ namespace Jobs.Api
             app.UseMvc();
 
             var bus = ApplicationContainer.Resolve<IBusControl>();
-            var busHandle = TaskUtil.Await(() => bus.StartAsync());
-            lifetime.ApplicationStopping.Register(() => busHandle.Stop());
+            
+            await Task.Run(async () =>
+            {
+                var maxRetries = 12;
+                var retryDelay = TimeSpan.FromSeconds(3);
+
+                for (int attempt = 1; attempt <= maxRetries; attempt++)
+                {
+                    try
+                    {
+                        Console.WriteLine($"[Startup] Starting MassTransit bus... (tentative {attempt}/{maxRetries})");
+                        var busHandle = await bus.StartAsync();
+                        Console.WriteLine("[Startup] MassTransit bus started successfully!");
+
+                        lifetime.ApplicationStopping.Register(() =>
+                        {
+                            Console.WriteLine("[Startup] Stopping MassTransit bus...");
+                            busHandle.Stop();
+                        });
+                        return;
+                    }
+                    catch (Exception ex) when (attempt < maxRetries)
+                    {
+                        Console.WriteLine($"[Startup] Bus start failed (tentative {attempt}/{maxRetries}): {ex.Message}");
+                        await Task.Delay(retryDelay, lifetime.ApplicationStopping);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[Startup] ÉCHEC FINAL après {maxRetries} tentatives:");
+                        Console.WriteLine(ex.ToString());
+                        throw;
+                    }
+                }
+            });
         }
     }
 }

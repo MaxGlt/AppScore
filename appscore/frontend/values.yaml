@@ -10,7 +10,7 @@ webmvc:
   replicaCount: 1
   image:
     repository: devstrat/webmvc
-    tag: "1.0"
+    tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -52,7 +52,7 @@ applicantsapi:
   replicaCount: 3
   image:
     repository: devstrat/applicantsapi
-    tag: "1.0"
+    tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -74,9 +74,6 @@ applicantsapi:
     dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
     redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
     hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
-    RabbitMQ__UserName: "guest"
-    RabbitMQ__Password: ""
-    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15
@@ -95,7 +92,7 @@ jobsapi:
   replicaCount: 3
   image:
     repository: devstrat/jobsapi
-    tag: "1.0"
+    tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -117,9 +114,6 @@ jobsapi:
     dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
     redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
     hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
-    RabbitMQ__UserName: "guest"
-    RabbitMQ__Password: ""
-    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15
@@ -138,7 +132,7 @@ identityapi:
   replicaCount: 3
   image:
     repository: devstrat/identityapi
-    tag: "1.0"
+    tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -160,9 +154,6 @@ identityapi:
     dbServer: "sqldata-0.sqldata.appscore.svc.cluster.local"
     redisHost: "userdata-0.userdata.appscore.svc.cluster.local"
     hostRabbitmq: "rabbitmq-0.rabbitmq.appscore.svc.cluster.local"
-    RabbitMQ__UserName: "guest"
-    RabbitMQ__Password: ""
-    RabbitMQ__Port: "5672"
   probes:
     readinessProbe:
       initialDelaySeconds: 15
