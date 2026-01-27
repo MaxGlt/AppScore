@@ -39,7 +39,7 @@ spec:
               value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
             - name: ConnectionStrings__RabbitMQ
               value: "amqp://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
-            - name: ConnectionStrings__DefaultConnection
+            - name: ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.global.secret.name | default "db-connection-secret" }}

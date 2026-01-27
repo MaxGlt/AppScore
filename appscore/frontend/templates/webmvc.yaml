@@ -38,8 +38,6 @@ spec:
           env:
             - name: ApplicantsApiUrl
               value: "http://applicantsapi.appscore.svc.cluster.local"
-            - name: IdentityApiUrl  
-              value: "http://identityapi.appscore.svc.cluster.local"
             - name: JobsApiUrl
               value: "http://jobsapi.appscore.svc.cluster.local"
 ---

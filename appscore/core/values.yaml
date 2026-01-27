@@ -54,6 +54,16 @@ rabbitmq:
     name: rabbitmq-data
     storage: 10Gi
     accessMode: ReadWriteOnce
+  liveness:
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
 
 sqldata:
   name: sqldata

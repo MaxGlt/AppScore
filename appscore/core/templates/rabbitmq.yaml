@@ -19,7 +19,7 @@ spec:
         component: {{ .Values.rabbitmq.labels.component }}
     spec:
       containers:
-        - name: rabbitmq
+        - name: {{ .Values.rabbitmq.name }}
           image: "{{ .Values.rabbitmq.image.repository }}:{{ .Values.rabbitmq.image.tag }}"
           imagePullPolicy: {{ .Values.rabbitmq.image.pullPolicy }}
           ports:
@@ -30,6 +30,22 @@ spec:
           volumeMounts:
             - name: {{ .Values.rabbitmq.volumeMount.name }}
               mountPath: {{ .Values.rabbitmq.volumeMount.path }}
+          livenessProbe:
+            exec:
+              command:
+                - rabbitmq-diagnostics
+                - ping
+            initialDelaySeconds: {{ .Values.rabbitmq.liveness.initialDelaySeconds | default 60 }}
+            periodSeconds: {{ .Values.rabbitmq.liveness.periodSeconds | default 30 }}
+            timeoutSeconds: {{ .Values.rabbitmq.liveness.timeoutSeconds | default 10 }}
+            failureThreshold: {{ .Values.rabbitmq.liveness.failureThreshold | default 3 }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ index .Values.rabbitmq.containerPorts 0 }}
+            initialDelaySeconds: {{ .Values.rabbitmq.readiness.initialDelaySeconds | default 20 }}
+            periodSeconds: {{ .Values.rabbitmq.readiness.periodSeconds | default 10 }}
+            timeoutSeconds: {{ .Values.rabbitmq.readiness.timeoutSeconds | default 5 }}
+            failureThreshold: {{ .Values.rabbitmq.readiness.failureThreshold | default 3 }}
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.rabbitmq.volumeClaimTemplates.name }}
