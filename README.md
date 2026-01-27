@@ -24,6 +24,8 @@ helm install appscore-core . -n appscore --create-namespace
 
 # 2. APPS ensuite (applications)
 cd ../frontend
+
+# Attendre 1min pour que core soit disponible
 helm install appscore-apps . -n appscore
 ```
 

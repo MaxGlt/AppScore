@@ -23,7 +23,7 @@ spec:
         component: {{ .Values.identityapi.labels.component }}
     spec:
       containers:
-        - name: identityapi
+        - name: {{ .Values.identityapi.name }}
           image: "{{ .Values.identityapi.image.repository }}:{{ .Values.identityapi.image.tag }}"
           imagePullPolicy: {{ .Values.identityapi.image.pullPolicy }}
           ports:
@@ -31,10 +31,13 @@ spec:
           env:
             - name: DB_SERVER
               value: {{ .Values.identityapi.env.dbServer }}
-            - name: REDIS_HOST
-              value: {{ .Values.identityapi.env.redisHost }}
-            - name: HOST_RABBITMQ
-              value: {{ .Values.identityapi.env.hostRabbitmq }}
+            - name: RedisHost
+              value: {{ .Values.applicantsapi.env.redisHost }}
+            - name: HostRabbitmq
+              value: {{ .Values.applicantsapi.env.hostRabbitmq }}
+            - name: RABBITMQ_URI
+              value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
+            - name: ConnectionStrings__RabbitMQ
           resources:
             limits:
               memory: {{ .Values.identityapi.resources.limits.memory }}
@@ -42,22 +45,6 @@ spec:
             requests:
               memory: {{ .Values.identityapi.resources.requests.memory }}
               cpu: {{ .Values.identityapi.resources.requests.cpu }}
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.identityapi.service.targetPort }}
-            initialDelaySeconds: {{ .Values.identityapi.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.identityapi.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.identityapi.probes.readinessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.identityapi.probes.readinessProbe.successThreshold | default 1 }}
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.identityapi.service.targetPort }}
-            initialDelaySeconds: {{ .Values.identityapi.probes.livenessProbe.initialDelaySeconds | default 30 }}
-            periodSeconds: {{ .Values.identityapi.probes.livenessProbe.periodSeconds | default 20 }}
-            failureThreshold: {{ .Values.identityapi.probes.livenessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.identityapi.probes.livenessProbe.successThreshold | default 1 }}
 ---
 apiVersion: v1
 kind: Service

@@ -31,10 +31,14 @@ spec:
           env:
             - name: DB_SERVER
               value: {{ .Values.applicantsapi.env.dbServer }}
-            - name: REDIS_HOST
+            - name: RedisHost
               value: {{ .Values.applicantsapi.env.redisHost }}
-            - name: HOST_RABBITMQ
+            - name: HostRabbitmq
               value: {{ .Values.applicantsapi.env.hostRabbitmq }}
+            - name: RABBITMQ_URI
+              value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
+            - name: ConnectionStrings__RabbitMQ
+              value: "amqp://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:
@@ -47,22 +51,6 @@ spec:
             requests:
               memory: {{ .Values.applicantsapi.resources.requests.memory }}
               cpu: {{ .Values.applicantsapi.resources.requests.cpu }}
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.applicantsapi.service.targetPort }}
-            initialDelaySeconds: {{ .Values.applicantsapi.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.applicantsapi.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.applicantsapi.probes.readinessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.applicantsapi.probes.readinessProbe.successThreshold | default 1 }}
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.applicantsapi.service.targetPort }}
-            initialDelaySeconds: {{ .Values.applicantsapi.probes.livenessProbe.initialDelaySeconds | default 30 }}
-            periodSeconds: {{ .Values.applicantsapi.probes.livenessProbe.periodSeconds | default 20 }}
-            failureThreshold: {{ .Values.applicantsapi.probes.livenessProbe.failureThreshold | default 3 }}
-            successThreshold: {{ .Values.applicantsapi.probes.livenessProbe.successThreshold | default 1 }}
 ---
 apiVersion: v1
 kind: Service

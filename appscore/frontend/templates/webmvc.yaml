@@ -35,20 +35,13 @@ spec:
               cpu: {{ .Values.webmvc.resources.requests.cpu }}
           ports:
             - containerPort: {{ .Values.webmvc.service.targetPort }}
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.webmvc.service.targetPort }}
-            initialDelaySeconds: {{ .Values.webmvc.probes.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.webmvc.probes.readinessProbe.periodSeconds }}
-            failureThreshold: {{ .Values.webmvc.probes.readinessProbe.failureThreshold }}
-            successThreshold: {{ .Values.webmvc.probes.readinessProbe.successThreshold }}
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.webmvc.service.targetPort }}
-            initialDelaySeconds: {{ .Values.webmvc.probes.livenessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.webmvc.probes.livenessProbe.periodSeconds }}
+          env:
+            - name: ApplicantsApiUrl
+              value: "http://applicantsapi.appscore.svc.cluster.local"
+            - name: IdentityApiUrl  
+              value: "http://identityapi.appscore.svc.cluster.local"
+            - name: JobsApiUrl
+              value: "http://jobsapi.appscore.svc.cluster.local"
 ---
 apiVersion: v1
 kind: Service
