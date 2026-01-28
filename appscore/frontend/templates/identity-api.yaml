@@ -22,29 +22,33 @@ spec:
         app: {{ .Values.identityapi.labels.app }}
         component: {{ .Values.identityapi.labels.component }}
     spec:
+      {{- with .Values.identityapi.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
-        - name: {{ .Values.identityapi.name }}
-          image: "{{ .Values.identityapi.image.repository }}:{{ .Values.identityapi.image.tag }}"
-          imagePullPolicy: {{ .Values.identityapi.image.pullPolicy }}
-          ports:
-            - containerPort: {{ .Values.identityapi.service.targetPort }}
-          env:
-            - name: DB_SERVER
-              value: {{ .Values.identityapi.env.dbServer }}
-            - name: RedisHost
-              value: {{ .Values.applicantsapi.env.redisHost }}
-            - name: HostRabbitmq
-              value: {{ .Values.applicantsapi.env.hostRabbitmq }}
-            - name: RABBITMQ_URI
-              value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
-            - name: ConnectionStrings__RabbitMQ
-          resources:
-            limits:
-              memory: {{ .Values.identityapi.resources.limits.memory }}
-              cpu: {{ .Values.identityapi.resources.limits.cpu }}
-            requests:
-              memory: {{ .Values.identityapi.resources.requests.memory }}
-              cpu: {{ .Values.identityapi.resources.requests.cpu }}
+      - name: {{ .Values.identityapi.name }}
+        image: "{{ .Values.identityapi.image.repository }}:{{ .Values.identityapi.image.tag }}"
+        imagePullPolicy: {{ .Values.identityapi.image.pullPolicy }}
+        ports:
+          - containerPort: {{ .Values.identityapi.service.targetPort }}
+        env:
+          - name: DB_SERVER
+            value: {{ .Values.identityapi.env.dbServer }}
+          - name: RedisHost
+            value: {{ .Values.identityapi.env.redisHost }}
+          - name: HostRabbitmq
+            value: {{ .Values.identityapi.env.hostRabbitmq }}
+          - name: RABBITMQ_URI
+            value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
+          - name: ConnectionStrings__RabbitMQ
+        resources:
+          limits:
+            memory: {{ .Values.identityapi.resources.limits.memory }}
+            cpu: {{ .Values.identityapi.resources.limits.cpu }}
+          requests:
+            memory: {{ .Values.identityapi.resources.requests.memory }}
+            cpu: {{ .Values.identityapi.resources.requests.cpu }}
 ---
 apiVersion: v1
 kind: Service

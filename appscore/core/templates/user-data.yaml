@@ -19,17 +19,24 @@ spec:
         component: {{ .Values.userdata.labels.component }}
     spec:
       containers:
-        - name: redis
+        - name: {{ .Values.userdata.name }}
           image: "{{ .Values.userdata.image.repository }}:{{ .Values.userdata.image.tag }}"
           imagePullPolicy: {{ .Values.userdata.image.pullPolicy }}
           ports:
             {{- range .Values.userdata.containerPorts }}
-            - name: redis-{{ . }}
+            - name: {{ $.Values.userdata.name }}-{{ . }}
               containerPort: {{ . }}
             {{- end }}
           volumeMounts:
             - name: {{ .Values.userdata.volumeMount.name }}
               mountPath: {{ .Values.userdata.volumeMount.path }}
+          resources:
+            limits:
+              memory: {{ .Values.userdata.resources.limits.memory }}
+              cpu: {{ .Values.userdata.resources.limits.cpu }}
+            requests:
+              memory: {{ .Values.userdata.resources.requests.memory }}
+              cpu: {{ .Values.userdata.resources.requests.cpu }}
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.userdata.volumeClaimTemplates.name }}
@@ -54,7 +61,7 @@ spec:
     component: {{ .Values.userdata.labels.component }}
   ports:
     {{- range .Values.userdata.service.ports }}
-    - name: redis-{{ .port }}
+    - name: {{ $.Values.userdata.name }}-{{ .port }}
       port: {{ .port }}
       targetPort: {{ .targetPort }}
     {{- end }}

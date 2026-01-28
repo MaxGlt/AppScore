@@ -22,24 +22,28 @@ spec:
         app: {{ .Values.webmvc.labels.app }}
         component: {{ .Values.webmvc.labels.component }}
     spec:
+      {{- with .Values.webmvc.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
-        - name: webmvc
-          image: "{{ .Values.webmvc.image.repository }}:{{ .Values.webmvc.image.tag }}"
-          imagePullPolicy: {{ .Values.webmvc.image.pullPolicy }}
-          resources:
-            limits:
-              memory: {{ .Values.webmvc.resources.limits.memory }}
-              cpu: {{ .Values.webmvc.resources.limits.cpu }}
-            requests:
-              memory: {{ .Values.webmvc.resources.requests.memory }}
-              cpu: {{ .Values.webmvc.resources.requests.cpu }}
-          ports:
-            - containerPort: {{ .Values.webmvc.service.targetPort }}
-          env:
-            - name: ApplicantsApiUrl
-              value: "http://applicantsapi.appscore.svc.cluster.local"
-            - name: JobsApiUrl
-              value: "http://jobsapi.appscore.svc.cluster.local"
+      - name: {{ .Values.webmvc.name }}
+        image: "{{ .Values.webmvc.image.repository }}:{{ .Values.webmvc.image.tag }}"
+        imagePullPolicy: {{ .Values.webmvc.image.pullPolicy }}
+        resources:
+          limits:
+            memory: {{ .Values.webmvc.resources.limits.memory }}
+            cpu: {{ .Values.webmvc.resources.limits.cpu }}
+          requests:
+            memory: {{ .Values.webmvc.resources.requests.memory }}
+            cpu: {{ .Values.webmvc.resources.requests.cpu }}
+        ports:
+          - containerPort: {{ .Values.webmvc.service.targetPort }}
+        env:
+          - name: webmvcUrl
+            value: "http://webmvc.appscore.svc.cluster.local"
+          - name: JobsApiUrl
+            value: "http://jobsapi.appscore.svc.cluster.local"
 ---
 apiVersion: v1
 kind: Service

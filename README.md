@@ -4,6 +4,33 @@
 cd appscore/
 ```
 
+# 2. Installer NGINX Ingress Controller
+
+```sh
+# Ajoutez le repo Helm NGINX Ingress
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo update
+```
+
+```sh
+# Installez NGINX Ingress
+helm install ingress-nginx ingress-nginx/ingress-nginx \
+  --namespace ingress-nginx \
+  --create-namespace \
+  --set controller.service.type=NodePort
+```
+
+```sh
+kubectl create secret tls appscore-tls \
+  --cert=./frontend/certs/web.appscore.local+1.pem \
+  --key=./frontend/certs/web.appscore.local+1-key.pem \
+  -n appscore
+```
+
+```sh
+echo "127.0.0.1 web.appscore.local" | sudo tee -a /etc/hosts
+```
+
 # 2. Dry-run (simulation)
 
 ```sh

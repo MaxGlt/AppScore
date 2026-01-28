@@ -1,24 +1,36 @@
 global:
   secret:
     name: db-connection-secret
-    
+   
 webmvc:
   name: webmvc
   labels:
     app: webmvc
     component: frontend
   replicaCount: 1
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 80
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: component
+              operator: In
+              values:
+              - api
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/webmvc
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 2000Mi
-      cpu: "500m"
+      memory: "512Mi"
+      cpu: "250m"
     requests:
-      memory: 900Mi
-      cpu: "20m"
+      memory: "256Mi"
+      cpu: "25m"
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -31,8 +43,8 @@ webmvc:
     targetPort: 80
   hpa:
     enabled: true
-    minReplicas: 3
-    maxReplicas: 6
+    minReplicas: 2
+    maxReplicas: 4
     targetCPUUtilizationPercentage: 70
 
 applicantsapi:
@@ -40,18 +52,30 @@ applicantsapi:
   labels:
     app: applicantsapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - sqldata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/applicantsapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "512Mi"
+      cpu: "200m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "256Mi"
+      cpu: "25m"
   service:
     name: applicantsapi
     port: 80
@@ -71,18 +95,30 @@ jobsapi:
   labels:
     app: jobsapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - sqldata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/jobsapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "512Mi"
+      cpu: "200m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "256Mi"
+      cpu: "25m"
   service:
     name: jobsapi
     port: 80
@@ -102,18 +138,30 @@ identityapi:
   labels:
     app: identityapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - userdata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/identityapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "384Mi"
+      cpu: "150m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "192Mi"
+      cpu: "20m"
   service:
     name: identityapi
     port: 80
