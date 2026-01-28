@@ -1,7 +1,7 @@
 global:
   secret:
     name: db-connection-secret
-    
+   
 webmvc:
   name: webmvc
   labels:
@@ -14,11 +14,11 @@ webmvc:
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 2000Mi
-      cpu: "500m"
+      memory: "512Mi"
+      cpu: "250m"
     requests:
-      memory: 900Mi
-      cpu: "20m"
+      memory: "256Mi"
+      cpu: "25m"
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -31,8 +31,8 @@ webmvc:
     targetPort: 80
   hpa:
     enabled: true
-    minReplicas: 3
-    maxReplicas: 6
+    minReplicas: 2
+    maxReplicas: 4
     targetCPUUtilizationPercentage: 70
 
 applicantsapi:
@@ -40,18 +40,18 @@ applicantsapi:
   labels:
     app: applicantsapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
   image:
     repository: devstrat/applicantsapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "512Mi"
+      cpu: "200m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "256Mi"
+      cpu: "25m"
   service:
     name: applicantsapi
     port: 80
@@ -71,18 +71,18 @@ jobsapi:
   labels:
     app: jobsapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
   image:
     repository: devstrat/jobsapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "512Mi"
+      cpu: "200m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "256Mi"
+      cpu: "25m"
   service:
     name: jobsapi
     port: 80
@@ -102,18 +102,18 @@ identityapi:
   labels:
     app: identityapi
     component: api
-  replicaCount: 3
+  replicaCount: 2
   image:
     repository: devstrat/identityapi
     tag: "1.1"
     pullPolicy: IfNotPresent
   resources:
     limits:
-      memory: 1500Mi
-      cpu: "300m"
+      memory: "384Mi"
+      cpu: "150m"
     requests:
-      memory: 500Mi
-      cpu: "50m"
+      memory: "192Mi"
+      cpu: "20m"
   service:
     name: identityapi
     port: 80
