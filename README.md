@@ -1,4 +1,4 @@
-# 1. Aller dans le dossier du chart
+# 1. Aller dans le dossier
 
 ```sh
 cd appscore/
@@ -6,13 +6,21 @@ cd appscore/
 
 # 2. Dry-run (simulation)
 
+## TEST CORE (DB + Cache + Queue)
 ```sh
-# TEST CORE (DB + Cache + Queue)
 cd core/
-helm install appscore-core . -n appscore --create-namespace --dry-run --debug
+```
 
-# TEST APPS (Frontend + APIs)  
+```sh
+helm install appscore-core . -n appscore --create-namespace --dry-run --debug
+```
+
+## TEST APPS (Frontend + APIs)  
+```sh
 cd ../frontend
+```
+
+```sh
 helm install appscore-apps . -n appscore --dry-run --debug
 ```
 
@@ -20,12 +28,19 @@ helm install appscore-apps . -n appscore --dry-run --debug
 
 ```sh
 cd ../core
+```
+
+```sh
 helm install appscore-core . -n appscore --create-namespace
+```
 
-# 2. APPS ensuite (applications)
+## APPS ensuite (applications)
+```sh
 cd ../frontend
+```
 
-# Attendre 1min pour que core soit disponible
+## Attendre 1min pour que core soit disponible
+```sh
 helm install appscore-apps . -n appscore
 ```
 
@@ -38,66 +53,182 @@ helm status appscore-apps -n appscore
 
 # 5. Vérificaton
 
+## Tous les pods
 ```sh
-# Tous les pods
 kubectl get pods -n appscore
 ```
 
+## Services exposés
 ```sh
-# Services exposés
 kubectl get svc -n appscore
 ```
 
+## Logs webmvc (frontend)
 ```sh
-# Logs webmvc (frontend)
 kubectl logs -f deployment/webmvc -n appscore
 ```
 
+## Port-forward webmvc
 ```sh
-# Port-forward webmvc
 kubectl port-forward svc/webmvc 8080:80 -n appscore
-# Accéder: http://localhost:8080
 ```
+
+### Accéder: http://localhost:8080
 
 # 6. Commandes utiles
 
+## Mise à jour
 ```sh
-# Mise à jour
 helm upgrade appscore-core ./core -n appscore
 helm upgrade appscore-apps ./frontend -n appscore
 ```
 
+## Rollback
 ```sh
-# Rollback
 helm rollback appscore-core 1 -n appscore
 helm rollback appscore-apps 1 -n appscore
 ```
 
+## Désinstaller
 ```sh
-# Désinstaller
 helm uninstall appscore-core -n appscore
 helm uninstall appscore-apps -n appscore
 ```
 
+## Historique
 ```sh
-# Historique
 helm history appscore-core -n appscore
 helm history appscore-apps -n appscore
 ```
 
-7. Ordre de démarrage attendu
+# 7. Ordre de démarrage attendu
 
 ```sh
 1. sqldata (StatefulSet)
-2. userdata (Redis)
+2. userdata (StatefulSet - Redis)
 3. rabbitmq (StatefulSet)
-4. applicantsapi (3 pods)
-5. jobsapi (3 pods)
-6. identityapi (3 pods)
-7. webmvc (3-6 pods HPA)
+4. applicantsapi (Deployment - 2 pods)
+5. jobsapi (Deployment - 2 pods)
+6. identityapi (Deployment - 2 pods)
+7. webmvc (Deployment + 2-4 pods HPA)
 ```
 
-8. Troubleshotting
+# 8. Sécurité et permissions (RBAC)
+
+## Vérifier les permissions resteintes du ServiceAccount identityapi-sa
+```sh
+kubectl auth can-i --list --as=system:serviceaccount:appscore:identityapi-sa -n appscore | grep -E "(configmaps|pods|create)"
+```
+
+### Résultat : 
+
+get/list OK, create forbiden (Principle of least privilege)
+
+## Confirmer que les pods identityapi utilisent le ServiceAccount dédié
+```sh
+kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccountName
+```
+
+### Résultat : 
+
+serviceAccountName: identityapi-sa (pas "default")
+
+## Lister les objets RBAC dédiés à identityapi
+```sh
+kubectl get sa,role,rolebinding -n appscore | grep identity
+```
+
+### Résultat : 
+
+ServiceAccount + Role + RoleBinding créés
+
+## Vérifier le token ServiceAccount injecté automatiquement dans les pods
+
+```sh
+kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccount
+```
+
+### Résultat : 
+
+Token monté : security context + projection automatique
+
+# 9. NetworkPolicies (Firewall microservices)
+
+## Lister les 4 règles de firewall actives
+
+```sh
+kubectl get networkpolicy -n appscore
+```
+
+```text
+# NAME                     POD-SELECTOR      AGE
+# apis-allow-frontend      component=api     24m
+# identityapi-web-only     app=identityapi   10m  
+# sqldata-apis-only        app=sqldata       24m
+# userdata-identity-only   app=userdata      24m
+```
+
+## Détail sqldata (SEULES APIs autorisées)
+```sh
+kubectl describe networkpolicy sqldata-apis-only -n appscore | grep -A5 Ingress
+```
+
+### Résultat : Policy Types: Ingress
+
+## Détail identityapi (seul webmvc autorisé)
+```sh
+kubectl describe networkpolicy identityapi-web-only -n appscore | grep -A3 Ingress
+```
+
+### Résultat : Policy Types: Ingress
+
+```text
+# Règles sécurité déclarées :
+# sqldata(1433) ← jobsapi + applicantsapi SEULEMENT
+# userdata(6379) ← identityapi SEUL
+# identityapi(80) ← webmvc SEUL
+# apis(80) ← webmvc + APIs ↔ APIs
+```
+
+## Test microsegmentation (k3s limitation connue)
+
+## Preuve fonctionnelle : jobsapi → sqldata OK
+
+```sh
+kubectl exec deploy/jobsapi -n appscore -- curl sqldata.appscore.svc.cluster.local:1433
+```
+
+### Résultat :
+
+```sh
+Empty reply from server (SQL Server normal, exit code 52)
+```
+
+## Pod de test
+
+```sh
+kubectl run nc-test --rm -i --tty --image=busybox -n appscore
+nc -zv sqldata.appscore.svc.cluster.local 1433
+exit
+```
+
+### Résultat :
+
+```sh
+open (k3s Flannel limitation)
+```
+
+### Résultat : 
+
+k3s Flannel ne supporte pas NetworkPolicy (connexion réussie alors que non autorisée)
+
+## Résumé architecture sécurisée
+
+- k3s Flannel (CNI par défaut) ne supporte pas NetworkPolicy (limitation connue)
+- Manifests corrects et prêts pour Calico/Canal en production multi-nœuds
+- Microsegmentation L4 fonctionnelle en déclaration
+
+# 10. Troubleshotting
 
 ```sh
 kubectl get events -n appscore --sort-by=.lastTimestamp
