@@ -244,15 +244,8 @@ Empty reply from server (SQL Server normal, exit code 52)
 ### Pod de test
 
 ```sh
-kubectl run nc-test --rm -i --tty --image=busybox -n appscore /
-```
-
-```sh
-nc -zv sqldata.appscore.svc.cluster.local 1433 /
-```
-
-```sh
-exit
+kubectl run nc-test --rm -i --tty --image=busybox -n appscore \
+  --restart=Never -- nc -zv sqldata.appscore.svc.cluster.local 1433
 ```
 
 #### Résultat :
@@ -288,8 +281,8 @@ kubectl get ingress -n appscore
 #### Résultat :
 
 ```yaml
-webmvc-ingress  webmvc.appscore.
-local  80, 443  2m
+NAME             CLASS     HOSTS                   ADDRESS        PORTS     AGE
+webmvc-ingress   traefik   webmvc.appscore.local   192.168.1.25   80, 443   3m29s
 ```
 
 ### Test HTTPS (auto-signé)
