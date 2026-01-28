@@ -1,6 +1,37 @@
 global:
   secret:
     name: db-connection-secret
+
+networkPolicies:
+  enabled: true
+  sqldata:
+    enabled: true
+    port: 1433
+    from:
+      - podSelector:
+          app: jobsapi
+      - podSelector:
+          app: applicantsapi
+  userdata:
+    enabled: true
+    port: 6379
+    from:
+      - podSelector:
+          app: identityapi
+  apis:
+    enabled: true
+    port: 80
+    from:
+      - podSelector:
+          component: frontend
+      - podSelector:
+          component: api
+  identityapi:
+    enabled: true
+    port: 80
+    from:
+      - podSelector:
+          app: webmvc
    
 webmvc:
   name: webmvc
@@ -151,6 +182,9 @@ identityapi:
               values:
               - userdata
           topologyKey: kubernetes.io/hostname
+  serviceAccount:
+    name: "identityapi-sa"
+    create: true
   image:
     repository: devstrat/identityapi
     tag: "1.1"

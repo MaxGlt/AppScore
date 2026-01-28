@@ -1,0 +1,97 @@
+{{- if .Values.networkPolicies.enabled }}
+---
+# Seules les API peuvent parler à sqldata
+{{- if .Values.networkPolicies.sqldata.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sqldata-apis-only
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: sqldata
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        app: jobsapi
+    - podSelector:
+        app: applicantsapi
+    ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicies.sqldata.port }}
+{{- end }}
+
+---
+# Seul identityapi peut parler à redis (userdata)
+{{- if .Values.networkPolicies.userdata.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: userdata-identity-only
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: userdata
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        app: identityapi
+    ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicies.userdata.port }}
+{{- end }}
+
+---
+# Seul webmvc et APIs peuvent y accéder
+{{- if .Values.networkPolicies.identityapi.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: identityapi-web-only
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: identityapi
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        app: webmvc
+    ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicies.identityapi.port }}
+{{- end }}
+
+---
+# Seules les API peuvent parler à sqldata
+{{- if .Values.networkPolicies.apis.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apis-allow-frontend
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      component: api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        component: frontend
+    - podSelector:
+        component: api
+    ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicies.apis.port }}
+{{- end }}
+{{- end }}
