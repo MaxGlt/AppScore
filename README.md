@@ -122,7 +122,7 @@ kubectl auth can-i --list --as=system:serviceaccount:appscore:identityapi-sa -n 
 
 ### Résultat : 
 
-get/list OK, create forbiden (Principle of least privilege)
+#### get/list OK, create forbiden (Principle of least privilege)
 
 ## Confirmer que les pods identityapi utilisent le ServiceAccount dédié
 ```sh
@@ -131,7 +131,7 @@ kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccountName
 
 ### Résultat : 
 
-serviceAccountName: identityapi-sa (pas "default")
+#### serviceAccountName: identityapi-sa (pas "default")
 
 ## Lister les objets RBAC dédiés à identityapi
 ```sh
@@ -140,7 +140,7 @@ kubectl get sa,role,rolebinding -n appscore | grep identity
 
 ### Résultat : 
 
-ServiceAccount + Role + RoleBinding créés
+#### ServiceAccount + Role + RoleBinding créés
 
 ## Vérifier le token ServiceAccount injecté automatiquement dans les pods
 
@@ -150,7 +150,7 @@ kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccount
 
 ### Résultat : 
 
-Token monté : security context + projection automatique
+#### Token monté : security context + projection automatique
 
 # 9. NetworkPolicies (Firewall microservices)
 
@@ -160,12 +160,12 @@ Token monté : security context + projection automatique
 kubectl get networkpolicy -n appscore
 ```
 
-```text
-# NAME                     POD-SELECTOR      AGE
-# apis-allow-frontend      component=api     24m
-# identityapi-web-only     app=identityapi   10m  
-# sqldata-apis-only        app=sqldata       24m
-# userdata-identity-only   app=userdata      24m
+```yaml
+NAME                     POD-SELECTOR      AGE
+apis-allow-frontend      component=api     24m
+identityapi-web-only     app=identityapi   10m  
+sqldata-apis-only        app=sqldata       24m
+userdata-identity-only   app=userdata      24m
 ```
 
 ## Détail sqldata (SEULES APIs autorisées)
@@ -173,21 +173,25 @@ kubectl get networkpolicy -n appscore
 kubectl describe networkpolicy sqldata-apis-only -n appscore | grep -A5 Ingress
 ```
 
-### Résultat : Policy Types: Ingress
+### Résultat : 
+
+#### Policy Types: Ingress
 
 ## Détail identityapi (seul webmvc autorisé)
 ```sh
 kubectl describe networkpolicy identityapi-web-only -n appscore | grep -A3 Ingress
 ```
 
-### Résultat : Policy Types: Ingress
+### Résultat : 
+
+#### Policy Types: Ingress
 
 ```text
-# Règles sécurité déclarées :
-# sqldata(1433) ← jobsapi + applicantsapi SEULEMENT
-# userdata(6379) ← identityapi SEUL
-# identityapi(80) ← webmvc SEUL
-# apis(80) ← webmvc + APIs ↔ APIs
+Règles sécurité déclarées :
+sqldata(1433) ← jobsapi + applicantsapi SEULEMENT
+userdata(6379) ← identityapi SEUL
+identityapi(80) ← webmvc SEUL
+apis(80) ← webmvc + APIs ↔ APIs
 ```
 
 ## Test microsegmentation (k3s limitation connue)
@@ -207,8 +211,14 @@ Empty reply from server (SQL Server normal, exit code 52)
 ## Pod de test
 
 ```sh
-kubectl run nc-test --rm -i --tty --image=busybox -n appscore
-nc -zv sqldata.appscore.svc.cluster.local 1433
+kubectl run nc-test --rm -i --tty --image=busybox -n appscore /
+```
+
+```sh
+nc -zv sqldata.appscore.svc.cluster.local 1433 /
+```
+
+```sh
 exit
 ```
 
