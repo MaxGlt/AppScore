@@ -22,35 +22,39 @@ spec:
         app: {{ .Values.jobsapi.labels.app }}
         component: {{ .Values.jobsapi.labels.component }}
     spec:
+      {{- with .Values.jobsapi.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
-        - name: {{ .Values.jobsapi.name }}
-          image: "{{ .Values.jobsapi.image.repository }}:{{ .Values.jobsapi.image.tag }}"
-          imagePullPolicy: {{ .Values.jobsapi.image.pullPolicy }}
-          ports:
-            - containerPort: {{ .Values.jobsapi.service.targetPort }}
-          env:
-            - name: DB_SERVER
-              value: {{ .Values.jobsapi.env.dbServer }}
-            - name: RedisHost
-              value: {{ .Values.applicantsapi.env.redisHost }}
-            - name: HostRabbitmq
-              value: {{ .Values.applicantsapi.env.hostRabbitmq }}
-            - name: RABBITMQ_URI
-              value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
-            - name: ConnectionStrings__RabbitMQ
-              value: "amqp://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
-            - name: ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.global.secret.name | default "db-connection-secret" }}
-                  key: jobs_connection_string
-          resources:
-            limits:
-              memory: {{ .Values.jobsapi.resources.limits.memory }}
-              cpu: {{ .Values.jobsapi.resources.limits.cpu }}
-            requests:
-              memory: {{ .Values.jobsapi.resources.requests.memory }}
-              cpu: {{ .Values.jobsapi.resources.requests.cpu }}
+      - name: {{ .Values.jobsapi.name }}
+        image: "{{ .Values.jobsapi.image.repository }}:{{ .Values.jobsapi.image.tag }}"
+        imagePullPolicy: {{ .Values.jobsapi.image.pullPolicy }}
+        ports:
+          - containerPort: {{ .Values.jobsapi.service.targetPort }}
+        env:
+          - name: DB_SERVER
+            value: {{ .Values.jobsapi.env.dbServer }}
+          - name: RedisHost
+            value: {{ .Values.jobsapi.env.redisHost }}
+          - name: HostRabbitmq
+            value: {{ .Values.jobsapi.env.hostRabbitmq }}
+          - name: RABBITMQ_URI
+            value: "rabbitmq://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
+          - name: ConnectionStrings__RabbitMQ
+            value: "amqp://guest:guest@rabbitmq-0.rabbitmq.appscore.svc.cluster.local:5672/"
+          - name: ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.global.secret.name | default "db-connection-secret" }}
+                key: jobs_connection_string
+        resources:
+          limits:
+            memory: {{ .Values.jobsapi.resources.limits.memory }}
+            cpu: {{ .Values.jobsapi.resources.limits.cpu }}
+          requests:
+            memory: {{ .Values.jobsapi.resources.requests.memory }}
+            cpu: {{ .Values.jobsapi.resources.requests.cpu }}
 ---
 apiVersion: v1
 kind: Service

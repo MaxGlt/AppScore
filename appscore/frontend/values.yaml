@@ -8,6 +8,18 @@ webmvc:
     app: webmvc
     component: frontend
   replicaCount: 1
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 80
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: component
+              operator: In
+              values:
+              - api
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/webmvc
     tag: "1.1"
@@ -41,6 +53,18 @@ applicantsapi:
     app: applicantsapi
     component: api
   replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - sqldata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/applicantsapi
     tag: "1.1"
@@ -72,6 +96,18 @@ jobsapi:
     app: jobsapi
     component: api
   replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - sqldata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/jobsapi
     tag: "1.1"
@@ -103,6 +139,18 @@ identityapi:
     app: identityapi
     component: api
   replicaCount: 2
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+              - userdata
+          topologyKey: kubernetes.io/hostname
   image:
     repository: devstrat/identityapi
     tag: "1.1"
