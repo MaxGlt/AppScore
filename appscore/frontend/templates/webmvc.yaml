@@ -44,6 +44,10 @@ spec:
             value: "http://webmvc.appscore.svc.cluster.local"
           - name: JobsApiUrl
             value: "http://jobsapi.appscore.svc.cluster.local"
+          - name: ASPNETCORE_ENVIRONMENT
+            value: "Development"
+          - name: DataProtection__ApplicationName
+            value: "appscore-webmvc"
 ---
 apiVersion: v1
 kind: Service
