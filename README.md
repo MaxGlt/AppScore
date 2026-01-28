@@ -1,12 +1,38 @@
-# 1. Aller dans le dossier
+# appscore - Déploiement Kubernetes k3s
+
+## Environnement cible
+
+| Composant    | Configuration       | Notes                                |
+| ------------ | ------------------- | ------------------------------------ |
+| Distribution | k3s                 | Single node POC                      |
+| CNI          | Flannel             | NetworkPolicy déclaré (non appliqué) |
+| Ingress      | Traefik (natif)     | Ports 80/443 exposés                 |
+| StorageClass | local-path (défaut) | /var/lib/rancher/k3s/storage         |
+| Namespace    | appscore            | Créé automatiquement                 |               |
+
+
+**Prérequis :**
+- k3s installé : (`curl -sfL https://get.k3s.io | sh -`)
+- Helm 3+ : (`curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`)
+- Namespace : `appscore` (créé automatiquement)
+
+## Structure projet
+
+```tree
+appscore/
+├── core/ # sqldata, userdata, rabbitmq
+└── frontend/ # webmvc + 3 APIs
+```
+
+## 1. Aller dans le dossier
 
 ```sh
 cd appscore/
 ```
 
-# 2. Dry-run (simulation)
+## 2. Dry-run (simulation)
 
-## TEST CORE (DB + Cache + Queue)
+### TEST CORE (DB + Cache + Queue)
 ```sh
 cd core/
 ```
@@ -15,7 +41,7 @@ cd core/
 helm install appscore-core . -n appscore --create-namespace --dry-run --debug
 ```
 
-## TEST APPS (Frontend + APIs)  
+### TEST APPS (Frontend + APIs)  
 ```sh
 cd ../frontend
 ```
@@ -24,7 +50,7 @@ cd ../frontend
 helm install appscore-apps . -n appscore --dry-run --debug
 ```
 
-# 3. Déploiement réel
+## 3. Déploiement réel
 
 ```sh
 cd ../core
@@ -34,74 +60,80 @@ cd ../core
 helm install appscore-core . -n appscore --create-namespace
 ```
 
-## APPS ensuite (applications)
+### APPS ensuite (applications)
 ```sh
 cd ../frontend
 ```
 
-## Attendre 1min pour que core soit disponible
+### Attendre 1min pour que core soit disponible
 ```sh
 helm install appscore-apps . -n appscore
 ```
 
-# 4. Vérifier le statut
+## 4. Vérifier le statut
 
 ```sh
 helm status appscore-core -n appscore
 helm status appscore-apps -n appscore
 ```
 
-# 5. Vérificaton
+## 5. Vérificaton
 
-## Tous les pods
+### Tous les pods
 ```sh
 kubectl get pods -n appscore
 ```
 
-## Services exposés
+### Services exposés
 ```sh
 kubectl get svc -n appscore
 ```
 
-## Logs webmvc (frontend)
+### Tous les volumes (PVC, PV)
+```sh
+kubectl get pvc -n appscore
+kubectl get pvc -n appscore
+```
+
+### Logs webmvc (frontend)
 ```sh
 kubectl logs -f deployment/webmvc -n appscore
 ```
 
-## Port-forward webmvc
+### Port-forward webmvc
 ```sh
 kubectl port-forward svc/webmvc 8080:80 -n appscore
 ```
 
-### Accéder: http://localhost:8080
+#### Accéder: http://localhost:8080
 
-# 6. Commandes utiles
+## 6. Commandes utiles
 
-## Mise à jour
+### Mise à jour
 ```sh
 helm upgrade appscore-core ./core -n appscore
 helm upgrade appscore-apps ./frontend -n appscore
 ```
 
-## Rollback
+### Rollback
 ```sh
 helm rollback appscore-core 1 -n appscore
 helm rollback appscore-apps 1 -n appscore
 ```
 
-## Désinstaller
+### Désinstaller
 ```sh
 helm uninstall appscore-core -n appscore
 helm uninstall appscore-apps -n appscore
 ```
 
-## Historique
+### Historique
 ```sh
 helm history appscore-core -n appscore
 helm history appscore-apps -n appscore
 ```
 
-# 7. Ordre de démarrage attendu
+## 7. Ordre de démarrage attendu
 
 ```sh
 1. sqldata (StatefulSet)
@@ -113,48 +145,48 @@ helm history appscore-apps -n appscore
 7. webmvc (Deployment + 2-4 pods HPA)
 ```
 
-# 8. Sécurité et permissions (RBAC)
+## 8. Sécurité et permissions (RBAC)
 
-## Vérifier les permissions resteintes du ServiceAccount identityapi-sa
+### Vérifier les permissions resteintes du ServiceAccount identityapi-sa
 ```sh
 kubectl auth can-i --list --as=system:serviceaccount:appscore:identityapi-sa -n appscore | grep -E "(configmaps|pods|create)"
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### get/list OK, create forbiden (Principle of least privilege)
+##### get/list OK, create forbiden (Principle of least privilege)
 
-## Confirmer que les pods identityapi utilisent le ServiceAccount dédié
+### Confirmer que les pods identityapi utilisent le ServiceAccount dédié
 ```sh
 kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccountName
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### serviceAccountName: identityapi-sa (pas "default")
+##### serviceAccountName: identityapi-sa (pas "default")
 
-## Lister les objets RBAC dédiés à identityapi
+### Lister les objets RBAC dédiés à identityapi
 ```sh
 kubectl get sa,role,rolebinding -n appscore | grep identity
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### ServiceAccount + Role + RoleBinding créés
+##### ServiceAccount + Role + RoleBinding créés
 
-## Vérifier le token ServiceAccount injecté automatiquement dans les pods
+### Vérifier le token ServiceAccount injecté automatiquement dans les pods
 
 ```sh
 kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccount
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### Token monté : security context + projection automatique
+##### Token monté : security context + projection automatique
 
-# 9. NetworkPolicies (Firewall microservices)
+## 9. NetworkPolicies (Firewall microservices)
 
-## Lister les 4 règles de firewall actives
+### Lister les 4 règles de firewall actives
 
 ```sh
 kubectl get networkpolicy -n appscore
@@ -168,47 +200,48 @@ sqldata-apis-only        app=sqldata       24m
 userdata-identity-only   app=userdata      24m
 ```
 
-## Détail sqldata (SEULES APIs autorisées)
+### Détail sqldata (SEULES APIs autorisées)
 ```sh
 kubectl describe networkpolicy sqldata-apis-only -n appscore | grep -A5 Ingress
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### Policy Types: Ingress
+##### Policy Types: Ingress
 
-## Détail identityapi (seul webmvc autorisé)
+### Détail identityapi (seul webmvc autorisé)
 ```sh
 kubectl describe networkpolicy identityapi-web-only -n appscore | grep -A3 Ingress
 ```
 
-### Résultat : 
+#### Résultat : 
 
-#### Policy Types: Ingress
+##### Policy Types: Ingress
+
+#### Règles sécurité déclarées :
 
 ```text
-Règles sécurité déclarées :
 sqldata(1433) ← jobsapi + applicantsapi SEULEMENT
 userdata(6379) ← identityapi SEUL
 identityapi(80) ← webmvc SEUL
 apis(80) ← webmvc + APIs ↔ APIs
 ```
 
-## Test microsegmentation (k3s limitation connue)
+### Test microsegmentation (k3s limitation connue)
 
-## Preuve fonctionnelle : jobsapi → sqldata OK
+### Preuve fonctionnelle : jobsapi → sqldata OK
 
 ```sh
 kubectl exec deploy/jobsapi -n appscore -- curl sqldata.appscore.svc.cluster.local:1433
 ```
 
-### Résultat :
+#### Résultat :
 
 ```sh
 Empty reply from server (SQL Server normal, exit code 52)
 ```
 
-## Pod de test
+### Pod de test
 
 ```sh
 kubectl run nc-test --rm -i --tty --image=busybox -n appscore /
@@ -222,23 +255,64 @@ nc -zv sqldata.appscore.svc.cluster.local 1433 /
 exit
 ```
 
-### Résultat :
+#### Résultat :
 
 ```sh
 open (k3s Flannel limitation)
 ```
 
-### Résultat : 
+#### Résultat : 
 
 k3s Flannel ne supporte pas NetworkPolicy (connexion réussie alors que non autorisée)
 
-## Résumé architecture sécurisée
+### Résumé architecture sécurisée
 
 - k3s Flannel (CNI par défaut) ne supporte pas NetworkPolicy (limitation connue)
 - Manifests corrects et prêts pour Calico/Canal en production multi-nœuds
 - Microsegmentation L4 fonctionnelle en déclaration
 
-# 10. Troubleshotting
+## 10. HTTPS Ingress + SSL auto-signé
+
+### Vérifier Secret TLS
+
+```sh
+kubectl get secret webmvc-tls-secret -n appscore
+```
+
+### Ingress actif
+
+```sh
+kubectl get ingress -n appscore
+```
+
+#### Résultat :
+
+```yaml
+webmvc-ingress  webmvc.appscore.
+local  80, 443  2m
+```
+
+### Test HTTPS (auto-signé)
+
+```sh
+curl -k https://webmvc.appscore.local/
+```
+
+### Accès HTTPS local (obligatoire)
+
+```sh
+echo "127.0.0.1 webmvc.appscore.local" | sudo tee -a /etc/hosts
+```
+
+### Test HTTPS (ignore warning certificat auto-signé)
+
+```sh
+curl -k https://webmvc.appscore.local/
+```
+
+#### Accéder: https://webmvc.appscore.local/ (accepter exception)
+
+## 11. Troubleshotting
 
 ```sh
 kubectl get events -n appscore --sort-by=.lastTimestamp
