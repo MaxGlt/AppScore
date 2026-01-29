@@ -1,4 +1,14 @@
 config:
+  inputs: |
+    [INPUT]
+        Name              tail
+        Path              /var/log/containers/*.log
+        Parser            docker
+        Tag               kube.*
+        Refresh_Interval  5
+        Skip_Long_Lines   On
+        Mem_Buf_Limit     10MB
+
   # --- FILTRE : Ajouter les métadonnées Kubernetes ---
   filters: |
     [FILTER]
@@ -25,3 +35,10 @@ config:
         Logstash_Format On
         Logstash_Prefix my-logs
         Suppress_Type_Name On
+
+serviceAccount:
+  create: true
+  name: fluent-bit
+
+rbac:
+  create: true
