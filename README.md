@@ -379,6 +379,7 @@ kubectl get pods -n logging -l app.kubernetes.io/name=opensearch
 ```
 
 
+
 # 3. Déploiement d'OpenSearch Dashboards 
 
 L'interface est exposée via l'Ingress Controller (Traefik) de K3s en HTTPS. 
