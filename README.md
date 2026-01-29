@@ -181,6 +181,7 @@ helm history appscore-apps -n appscore
 5. jobsapi (Deployment - 2 pods)
 6. identityapi (Deployment - 2 pods)
 7. webmvc (Deployment + 2-4 pods HPA)
+8. logging (Helm Chart (namespace logging))
 ```
 
 ## 8. Sécurité et permissions (RBAC)
@@ -494,8 +495,17 @@ helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-val
 
 ## 12. Troubleshotting
 
+Ces commandes permettent de diagnostiquer les erreurs éventuelles lors du déploiement ou du fonctionnement du projet AppScore.
+
 ```sh
-kubectl get events -n appscore --sort-by=.lastTimestamp
-kubectl describe pod <pod_name> -n appscore
-kubectl get pods -n appscore -o wide
+kubectl get events -n appscore --sort-by=.lastTimestamp   # Liste les événements récents du namespace, utiles pour détecter les erreurs (CrashLoop, scheduling, etc.)
+kubectl describe pod <pod_name> -n appscore               # Affiche les détails d’un pod spécifique (état des conteneurs, erreurs, logs d’init)
+kubectl get pods -n appscore -o wide                      # Affiche les pods avec infos réseau et nœud d’exécution (utile pour corréler les problèmes de nœud)
+```
+
+#### Vérificaton complémentaire
+
+```sh
+kubectl logs <pod_name> -n appscore                       # Consulte les logs directs d’un pod pour identifier la cause d’un crash
+kubectl top pods -n appscore                              # Visualise la consommation CPU/RAM des pods (important pour ajuster les ressources)
 ```
