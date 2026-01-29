@@ -107,7 +107,7 @@ kubectl apply -f ingress-dashboard.yaml                                       # 
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
 ```
 
-### 3. Vérifier le statut
+### Vérifier le statut
 
 ```sh
 helm status appscore-core -n appscore
