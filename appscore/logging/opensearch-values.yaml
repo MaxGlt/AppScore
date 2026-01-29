@@ -1,0 +1,27 @@
+# appscore/logging/opensearch-values.yaml
+
+singleNode: true
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "1000m"
+    memory: "2Gi"
+
+persistence:
+  enabled: true
+  size: 10Gi
+
+security:
+  enabled: true
+
+# --- NOUVEAU MOT DE PASSE PLUS FORT ---
+extraEnvs:
+  - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
+    value: "OpenSearch-P@ssw0rd-Complex-2024!"
+# ---------------------------------------
+
+ingress:
+  enabled: false

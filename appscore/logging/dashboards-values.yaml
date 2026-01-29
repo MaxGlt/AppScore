@@ -1,0 +1,20 @@
+# appscore/logging/dashboards-values.yaml
+
+# CORRECTION : Passer de http à https
+opensearchHosts: "https://opensearch-cluster-master:9200"
+
+ingress:
+  enabled: false
+  className: "traefik"
+  annotations:
+    # Annotation pour dire à Traefik d'utiliser l'entrée HTTPS
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  hosts:
+    - host: dashboard.appscore.local
+      paths:
+        - path: /
+          pathType: Prefix
+  # --- AJOUT CRUCIEL POUR CORRIGER L'ERREUR ---
+  backend:
+    serviceName: opensearch-dashboards
+    servicePort: 5601
