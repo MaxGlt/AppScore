@@ -75,46 +75,46 @@ helm install appscore-apps . -n appscore                                     # D
 
 ### Stack de logs (Logging)
 
-#### 1. Dépôts Helm
+#### Dépôts Helm
 ```sh
 helm repo add opensearch https://opensearch-project.github.io/helm-charts/   # Charts OpenSearch et Dashboards
 helm repo add fluent https://fluent.github.io/helm-charts                    # Charts Fluent Bit pour la collecte
 helm repo update                                                             # Mise à jour des index de dépôts
 ```
 
-#### 2. Namespace
+#### Namespace
 
 ```sh
 kubectl create namespace logging                                             # Espace dédié pour isoler la stack de logs
 ```
 
-#### 3. OpenSearch
+#### OpenSearch
 
 ```sh
 helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
 ```
 
-#### 4. Dashboards
+#### Dashboards
 
 ```sh
 helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
 kubectl apply -f ingress-dashboard.yaml                                       # Exposition HTTPS via Traefik
 ```
 
-#### 5. Fluent Bit
+#### Fluent Bit
 
 ```sh
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
 ```
 
-#### 6. Vérifier le statut
+### 3. Vérifier le statut
 
 ```sh
 helm status appscore-core -n appscore
 helm status appscore-apps -n appscore
 ```
 
-## 7. Vérificaton
+## 4. Vérificaton
 
 ### Tous les pods
 ```sh
@@ -145,7 +145,7 @@ kubectl port-forward svc/webmvc 8080:80 -n appscore
 
 #### Connexion : http://localhost:8080
 
-## 6. Commandes utiles
+## 5. Commandes utiles
 
 ### Mise à jour
 ```sh
@@ -171,7 +171,7 @@ helm history appscore-core -n appscore
 helm history appscore-apps -n appscore
 ```
 
-## 7. Ordre de démarrage attendu
+## 6. Ordre de démarrage attendu
 
 ```sh
 1. sqldata (StatefulSet)
@@ -184,7 +184,7 @@ helm history appscore-apps -n appscore
 8. logging (Helm Chart (namespace logging))
 ```
 
-## 8. Sécurité et permissions (RBAC)
+## 7. Sécurité et permissions (RBAC)
 
 ### Vérifier les permissions resteintes du ServiceAccount identityapi-sa
 ```sh
@@ -223,7 +223,7 @@ kubectl get pod -n appscore -l app=identityapi -o yaml | grep serviceAccount
 
 ##### Token monté : security context + projection automatique
 
-## 9. NetworkPolicies (Firewall microservices)
+## 8. NetworkPolicies (Firewall microservices)
 
 ### Lister les 4 règles de firewall actives
 
@@ -303,7 +303,7 @@ k3s Flannel ne supporte pas NetworkPolicy (connexion réussie alors que non auto
 - Manifests corrects et prêts pour Calico/Canal en production multi-nœuds
 - Microsegmentation L4 fonctionnelle en déclaration
 
-## 10. HTTPS Ingress + SSL auto-signé
+## 9. HTTPS Ingress + SSL auto-signé
 
 ### Vérifier Secret TLS
 
@@ -340,7 +340,7 @@ curl -k https://webmvc.appscore.local/
 #### Connexion : https://webmvc.appscore.local/ (accepter exception)
 
 
-## 11. Centralisation des Logs (Stack EFO – OpenSearch, Fluent Bit, Dashboards)
+## 10. Centralisation des Logs (Stack EFO – OpenSearch, Fluent Bit, Dashboards)
 
 Ce document explique la mise en place d'une pile de gestion de logs centralisée sur le cluster Kubernetes (K3s) pour le projet AppScore.
 
@@ -493,7 +493,7 @@ kubectl apply -f ingress-dashboard.yaml
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
 ```
 
-## 12. Troubleshotting
+## 11. Troubleshotting
 
 Ces commandes permettent de diagnostiquer les erreurs éventuelles lors du déploiement ou du fonctionnement du projet AppScore.
 
