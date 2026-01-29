@@ -2,14 +2,13 @@
 
 ## Environnement cible
 
-| Composant    | Configuration       | Notes                                |
-| ------------ | ------------------- | ------------------------------------ |
-| Distribution | k3s                 | Single node POC                      |
-| CNI          | Flannel             | NetworkPolicy déclaré (non appliqué) |
-| Ingress      | Traefik (natif)     | Ports 80/443 exposés                 |
-| StorageClass | local-path (défaut) | /var/lib/rancher/k3s/storage         |
-| Namespace    | appscore            | Créé automatiquement                 |               |
-
+| Composant    | Configuration           | Notes                                          |
+| ------------ | ----------------------- | ---------------------------------------------- |
+| Distribution | k3s                     | Déploiement en mode Single Node pour un POC    |
+| CNI          | Flannel                 | NetworkPolicy déclaré mais non appliqué        |
+| Ingress      | Traefik (natif K3s)     | Ports 80/443 exposés via le contrôleur intégré |
+| StorageClass | local-path (par défaut) | Stockage sous /var/lib/rancher/k3s/storage     |
+| Namespace    | appscore                | Créé automatiquement à l’installation          |
 
 **Prérequis :**
 - k3s installé : (`curl -sfL https://get.k3s.io | sh -`)
@@ -18,10 +17,13 @@
 
 ## Structure projet
 
-```tree
-appscore/
-├── core/ # sqldata, userdata, rabbitmq
-└── frontend/ # webmvc + 3 APIs
+```yaml
+appscore/                      # Racine du projet Kubernetes AppScore
+├── certs/                     # Certificats SSL internes ou Ingress (HTTPS local)
+├── app/                       # Code principal des microservices applicatifs
+├── core/                      # Services fondamentaux : base SQL, Redis, RabbitMQ, etc.
+├── frontend/                  # API publiques et console Web d’administration
+└── logging/                   # Stack de logs centralisée (OpenSearch, Dashboards, Fluent Bit)
 ```
 
 ## 1. Aller dans le dossier
@@ -53,35 +55,71 @@ helm install appscore-apps . -n appscore --dry-run --debug
 ## 3. Déploiement réel
 
 ```sh
-cd ../core
+cd ../core                                                                   # Se placer dans le dossier des services de base (DB, Redis, RabbitMQ)
 ```
 
 ```sh
-helm install appscore-core . -n appscore --create-namespace
+helm install appscore-core . -n appscore --create-namespace                  # Déploiement du backend principal (core stack)
 ```
 
 ### APPS ensuite (applications)
 ```sh
-cd ../frontend
+cd ../frontend                                                               # Passage au dossier des services applicatifs (API + Web Front)
 ```
 
 ### Attendre 1min pour que core soit disponible
+
 ```sh
-helm install appscore-apps . -n appscore
+helm install appscore-apps . -n appscore                                     # Déploiement des microservices applicatifs
 ```
 
-## 4. Vérifier le statut
+### Stack de logs (Logging)
+
+#### 1. Dépôts Helm
+```sh
+helm repo add opensearch https://opensearch-project.github.io/helm-charts/   # Charts OpenSearch et Dashboards
+helm repo add fluent https://fluent.github.io/helm-charts                    # Charts Fluent Bit pour la collecte
+helm repo update                                                             # Mise à jour des index de dépôts
+```
+
+#### 2. Namespace
+
+```sh
+kubectl create namespace logging                                             # Espace dédié pour isoler la stack de logs
+```
+
+#### 3. OpenSearch
+
+```sh
+helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
+```
+
+#### 4. Dashboards
+
+```sh
+helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
+kubectl apply -f ingress-dashboard.yaml                                       # Exposition HTTPS via Traefik
+```
+
+#### 5. Fluent Bit
+
+```sh
+helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
+```
+
+#### 6. Vérifier le statut
 
 ```sh
 helm status appscore-core -n appscore
 helm status appscore-apps -n appscore
 ```
 
-## 5. Vérificaton
+## 7. Vérificaton
 
 ### Tous les pods
 ```sh
-kubectl get pods -n appscore
+kubectl get pods -n appscore                                                    # Vérifie que les services applicatifs (core + apps) sont bien déployés
+kubectl get pods -n logging                                                     # Vérifie le statut des composants de la stack de logs (OpenSearch, Dashboards, Fluent Bit)
 ```
 
 ### Services exposés
@@ -105,7 +143,7 @@ kubectl logs -f deployment/webmvc -n appscore
 kubectl port-forward svc/webmvc 8080:80 -n appscore
 ```
 
-#### Accéder: http://localhost:8080
+#### Connexion : http://localhost:8080
 
 ## 6. Commandes utiles
 
@@ -285,13 +323,8 @@ NAME             CLASS     HOSTS                   ADDRESS        PORTS     AGE
 webmvc-ingress   traefik   webmvc.appscore.local   192.168.1.25   80, 443   3m29s
 ```
 
-### Test HTTPS (auto-signé)
 
-```sh
-curl -k https://webmvc.appscore.local/
-```
-
-### Accès HTTPS local (obligatoire)
+#### Accès local :
 
 ```sh
 echo "127.0.0.1 webmvc.appscore.local" | sudo tee -a /etc/hosts
@@ -303,161 +336,166 @@ echo "127.0.0.1 webmvc.appscore.local" | sudo tee -a /etc/hosts
 curl -k https://webmvc.appscore.local/
 ```
 
-#### Accéder: https://webmvc.appscore.local/ (accepter exception)
+#### Connexion : https://webmvc.appscore.local/ (accepter exception)
 
-## 11. Troubleshotting
+
+## 11. Centralisation des Logs (Stack EFO – OpenSearch, Fluent Bit, Dashboards)
+
+Ce document explique la mise en place d'une pile de gestion de logs centralisée sur le cluster Kubernetes (K3s) pour le projet AppScore.
+
+### Objectif :
+
+Centraliser la collecte, le stockage et la visualisation des journaux de tous les microservices (webmvc, apis, bases de données) dans le namespace appscore.
+Cela facilite le dépannage, la supervision et la tracabilité des éléments applicatifs.
+
+### Architecture Choix Technologiques
+
+Pour répondre au besoin de centralisation de manière simple et performante, nous avons adopté une pile EFK modifiée :
+
+La solution repose sur une stack EFO (OpenSearch, Fluent Bit, Dashboards), adaptée à un environnement léger (K3s, 1 nœud).
+
+- OpenSearch : Moteur de stockage et recherche
+Base NoSQL dérivée d’Elasticsearch, open source, sans licence restrictive
+- OpenSearch Dashboards : Interface de visualisation
+Équivalent de Kibana, pour l’exploration et la création de tableaux de bord
+- Fluent Bit : Collecteur de logs
+Agent DaemonSet, léger et performant, qui lit la sortie standard des pods et enrichit les logs avec les métadonnées Kubernetes
+
+
+### Guide d'Installation
+
+#### 1. Préparation de l'environnement
+
+Ajout des dépôts Helm nécessaires :
+
+```sh
+helm repo add opensearch https://opensearch-project.github.io/helm-charts/
+helm repo add fluent https://fluent.github.io/helm-charts
+helm repo update
+```
+
+#### Création du namespace dédié :
+
+```sh
+kubectl create namespace logging
+```
+ 
+#### Arborescence cible
+
+```yaml
+appscore/
+├── app/
+├── core/
+├── frontend/
+└── logging/
+    ├── dashboards-values.yaml
+    ├── ingress-dashboard.yaml
+    ├── fluent-bit-values.yaml
+    └── opensearch-values.yaml
+```
+
+#### 2. Installation d’OpenSearch (Core)
+
+Mode : singleNode (adapté à un cluster K3s de test).
+
+```sh
+cd ../logging
+```
+
+```sh
+helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
+```
+
+#### Vérification du déploiement :
+
+```sh
+kubectl get pods -n logging -l app.kubernetes.io/name=opensearch
+```
+
+#### 3. Installation d’OpenSearch Dashboards
+
+L’interface est exposée en HTTPS via Traefik (Ingress de K3s).
+
+```sh
+helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
+kubectl apply -f ingress-dashboard.yaml
+```
+
+#### Accès local :
+
+```sh
+echo "127.0.0.1 dashboard.appscore.local" | sudo tee -a /etc/hosts
+```
+
+#### Connexion : https://dashboard.appscore.local
+
+#### 4. Installation de Fluent Bit (Collecteur)
+
+Déployé en DaemonSet, il collecte automatiquement les logs de tous les pods et les envoie à OpenSearch.
+
+```sh
+helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
+```
+
+#### Vérification du déploiement :
+
+```sh
+kubectl get pods -n logging -l app.kubernetes.io/name=fluent-bit
+```
+
+### Exploitation des Logs 
+
+1. Création de l’Index Pattern
+
+Dans OpenSearch Dashboards → Stack Management → Index Patterns :
+
+```text
+- Pattern : my-logs-*
+- Champ temporel : @timestamp
+```
+
+2. Visualisation – menu Discover
+
+Exemples de requêtes :
+
+```text
+- Tous les logs de l’application : kubernetes.namespace_name: "appscore"
+- Frontend uniquement : kubernetes.labels.app: "webmvc"
+- Recherche d’erreurs : log: "ERROR" OR log: "Exception"
+```
+
+3. Tableaux de bord personnalisés
+
+Création d’histogrammes de fréquence, suivi des erreurs HTTP, et visualisation par service.
+
+![dashboard](/appscore/docs/images/dash.png)
+
+### Annexe — Résumé des commandes
+
+```sh
+# 1. Dépôts Helm
+helm repo add opensearch https://opensearch-project.github.io/helm-charts/
+helm repo add fluent https://fluent.github.io/helm-charts
+helm repo update
+
+# 2. Namespace
+kubectl create namespace logging
+
+# 3. OpenSearch
+helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
+
+# 4. Dashboards
+helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
+kubectl apply -f ingress-dashboard.yaml
+
+# 5. Fluent Bit
+helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
+```
+
+## 12. Troubleshotting
 
 ```sh
 kubectl get events -n appscore --sort-by=.lastTimestamp
 kubectl describe pod <pod_name> -n appscore
 kubectl get pods -n appscore -o wide
 ```
-
-
-# Centralisation des Logs (Stack EFK) avec OpenSearch et Fluent Bit
-
- Ce document explique la mise en place d'une pile de gestion de logs centralisée sur le cluster Kubernetes (K3s) pour le projet AppScore.
-Objectif
-
-Collecter, stocker et visualiser les journaux (logs) de tous les micro-services (webmvc, apis, bases de données) déployés dans le namespace appscore. Cela permet un dépannage rapide et un suivi de l'infrastructure.
-Architecture Choix Technologiques
-
-Pour répondre au besoin de centralisation de manière simple et performante, nous avons adopté une pile EFK modifiée :
-
-    OpenSearch (Moteur de recherche)
-        Rôle : Base de données NoSQL stockant tous les logs.
-        Choix : Fork Open-Source d'Elasticsearch, 100% compatible, mais sans changement de licence restrictif. Idéal pour les projets open-source.
-    OpenSearch Dashboards (Interface Visuelle)
-        Rôle : Interface Web pour rechercher, filtrer et visualiser les logs.
-        Choix : Équivalent de Kibana.
-    Fluent Bit (Collecteur)
-        Rôle : Agent installé sur chaque nœud qui lit la sortie standard (stdout) des pods et envoie les données vers OpenSearch.
-        Choix : Ultra-léger (~1MB de RAM), très performant pour le K8s logging, remplace avantageusement Logstash ou Fluentd pour ce cas d'usage.
-
-Prérequis
-
-    Cluster K3s en cours d'exécution.
-    Helm 3+ installé.
-    kubectl configuré pour accéder au cluster.
-
-# Guide d'Installation
-1. Préparation de l'environnement
-
-Ajout des dépôts Helm nécessaires :
-
-helm repo add opensearch https://opensearch-project.github.io/helm-charts/helm repo add fluent https://fluent.github.io/helm-chartshelm repo update
-
-
-# Création du namespace dédié aux logs :
-kubectl create namespace logging
- 
-# Résumé de l'arborescence cible
-M2-K8SPROJECT
-└── appscore
-    ├── app (tes sources Docker)
-    ├── core (Infra : SQL, Redis, RabbitMQ)
-    ├── frontend (Tes APIs et ton Web)
-    └── logging  <-- À CRÉER
-        ├── dashboard-values.yaml
-        └── fluent-bit-values.yaml
-        ├── ingress-dashboard-values.yaml
-        └── opensearch-values.yaml
-
-
-# 2. Déploiement d'OpenSearch (Core) 
-
-OpenSearch est installé en mode singleNode pour s'adapter à notre cluster K3s à 1 nœud (POC). 
-
-Fichier de configuration : opensearch-values.yaml 
-
-# Installation
-```sh
-helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
-
-# Vérification du démarrage (Peut prendre quelques minutes)
-kubectl get pods -n logging -l app.kubernetes.io/name=opensearch
-```
-
-
-
-# 3. Déploiement d'OpenSearch Dashboards 
-
-L'interface est exposée via l'Ingress Controller (Traefik) de K3s en HTTPS. 
-
-Fichier de configuration : dashboards-values.yaml 
-
-# Installation 
-```sh
-helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
-kubectl apply -f ingress-dashboard.yaml
-```
-Accès :
-Ajouter 127.0.0.1 dashboard.appscore.local dans /etc/hosts et se connecter sur ``https://dashboard.appscore.local`. 
-
-
-
-# 4. Déploiement de Fluent Bit 
-
-Fluent Bit est déployé en tant que DaemonSet, garantissant un pod de collecteur sur chaque nœud du cluster. Il automatiquement l'ajout des métadonnées Kubernetes (namespace, pod, labels). 
-
-# Fichier de configuration : fluent-bit-values.yaml 
-
-# Installation
-```sh
-helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
-kubectl get pods -n logging -l app.kubernetes.io/name=fluent-bit
-```
-
-# Exploitation des Logs 
-
-Une fois la stack déployée, voici comment visualiser les logs de l'application appscore. 
-1. Configuration de l'Index Pattern 
-
-Dans OpenSearch Dashboards > Stack Management > Index Patterns : 
-
-    Créer un pattern : my-logs-* 
-    Sélectionner le champ temporel : @timestamp
-
-2. Visualisation des Logs (Discover) 
-
-Aller dans le menu Discover. 
-
-     Voir tout le projet : kubernetes.namespace_name: "appscore"
-     Voir uniquement le Frontend : kubernetes.labels.app: "webmvc"
-     Rechercher des erreurs : log: "ERROR" OR log: "Exception"
-     
-
-3. Exemples de Dashboards 
-
-Il est possible de créer des graphiques (Histogrammes) montrant l'activité des services par heure, ou des tables de fréquence des erreurs HTTP. 
-
-![alt text](<Screenshot From 2026-01-29 00-54-34.png>)
-
-
-
-
-
-
-
-
-
-
-
-Création du namespace dédié aux logs : 
-
-# 1. Add repo
-helm repo add opensearch https://opensearch-project.github.io/helm-charts/
-helm repo update
-
-# 2. Namespace
-kubectl create namespace logging
-
-# 3. Install OpenSearch (Core)
-cd appscore/logging
-helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
-
-# 4. Install Dashboards
-helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
-
-# 5. Install Fluent Bit (Collector)
-helm install fluent-bit opensearch-project/fluent-bit -n logging -f fluent-bit-values.yaml

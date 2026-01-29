@@ -4,7 +4,6 @@ metadata:
   name: opensearch-dashboards-ingress
   namespace: logging
   annotations:
-    # Utiliser l'entrée sécurisée de Traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
 spec:
   ingressClassName: traefik

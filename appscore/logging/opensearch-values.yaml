@@ -17,11 +17,9 @@ persistence:
 security:
   enabled: true
 
-# --- NOUVEAU MOT DE PASSE PLUS FORT ---
 extraEnvs:
   - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
     value: "OpenSearch-P@ssw0rd-Complex-2024!"
-# ---------------------------------------
 
 ingress:
   enabled: false
