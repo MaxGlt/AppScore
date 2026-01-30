@@ -10,10 +10,50 @@
 | StorageClass | local-path (par défaut) | Stockage sous /var/lib/rancher/k3s/storage     |
 | Namespace    | appscore                | Créé automatiquement à l’installation          |
 
-**Prérequis :**
+## Déploiement AUTOMATIQUE (1 script)
+
+```sh
+cd appscore/scripts
+chmod +x scripts/deploy-appscore.sh
+sudo ./scripts/deploy-appscore.sh
+```
+
+## ACCÈS DIRECT (après déploiement)
+
+```text
+Grafana     : http://IP_SERVEUR:32000 (admin/admin123)
+Prometheus  : http://IP_SERVEUR:32001
+Web App     : https://webmvc.appscore.local
+Logs        : https://dashboard.appscore.local (admin/OpenSearch-P@ssw0rd-Complex-2024!)
+Erreurs     : https://dashboard.appscore.local/app/data-explorer/discover#?_q=(query:'level:ERROR OR http.status:5*')
+```
+
+## /etc/hosts local requis :
+
+```sh
+echo "127.0.0.1 webmvc.appscore.local dashboard.appscore.local" | sudo tee -a /etc/hosts
+```
+
+## Tests de Charge
+
+```sh
+chmod +x test-load-k6.sh
+./test-load-k6.sh
+```
+
+## Nettoyage Total
+
+```sh
+chmod +x ./cleanup.sh
+./cleanup.sh
+```
+
+**Environnement :**
 - k3s installé : (`curl -sfL https://get.k3s.io | sh -`)
 - Helm 3+ : (`curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`)
 - Namespace : `appscore` (créé automatiquement)
+- Namespace : `logging` (créé automatiquement)
+- Namespace : `monitoring` (créé automatiquement)
 
 ## Structure projet
 
@@ -23,8 +63,13 @@ appscore/                      # Racine du projet Kubernetes AppScore
 ├── app/                       # Code principal des microservices applicatifs
 ├── core/                      # Services fondamentaux : base SQL, Redis, RabbitMQ, etc.
 ├── frontend/                  # API publiques et console Web d’administration
-└── logging/                   # Stack de logs centralisée (OpenSearch, Dashboards, Fluent Bit)
+└── logging/                   # Stack EFK (Elasticsearch, Fluentd, Kibana) pour la centralisation des logs
+└── monitoring/                # Prometheus + Grafana (supervision et tableaux de bord)
+└── scripts/                   # Script de déploiement général + tests de charge
+└── docs/                      # Documentation technique
 ```
+
+## Manuel (optionnel)
 
 ## 1. Aller dans le dossier
 
@@ -116,19 +161,56 @@ kubectl apply -f ingress-dashboard.yaml                                       # 
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
 ```
 
-### Vérifier le statut
+## Monitoring (Grafana + Prometheus)
+
+```sh
+kubectl create namespace -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts || true
+helm repo update
+```
+
+```sh
+cat > /tmp/prom-values.yaml << 'EOF'
+grafana:
+  service: 
+    type: NodePort
+    nodePort: 32000
+  adminPassword: "admin123"
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 32001
+EOF
+
+helm upgrade --install prom-stack prometheus-community/kube-prometheus-stack \
+  --namespace monitoring -f /tmp/prom-values.yaml --timeout 10m
+```
+
+## Vérifier le statut global
 
 ```sh
 helm status appscore-core -n appscore
 helm status appscore-apps -n appscore
+kubectl get pods,svc,pvc,secrets,ingress -n appscore --no-headers
 ```
 
-## 4. Vérificaton
+```sh
+helm status opensearch -n logging
+helm status opensearch-dashboards -n logging
+helm status fluent-bit -n logging
+kubectl get pods,svc,pvc,secrets,ingress -n logging --no-headers
+```
+
+```sh
+kubectl get pods -n monitoring -l "release=prom-stack" --no-headers
+```
+
+## 4. Vérificaton (Applicatif + Logging)
 
 ### Tous les pods
 ```sh
 kubectl get pods -n appscore                                                    # Vérifie que les services applicatifs (core + apps) sont bien déployés
-kubectl get pods -n logging                                                     # Vérifie le statut des composants de la stack de logs (OpenSearch, Dashboards, Fluent Bit)
+kubectl get pods -n logging                                                    # Vérifie le statut des composants de la stack de logs (OpenSearch, Dashboards, Fluent Bit)
 ```
 
 ### Services exposés
@@ -518,7 +600,38 @@ kubectl apply -f ingress-dashboard.yaml
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
 ```
 
-## 11. Troubleshotting
+## 12. Monitoring
+
+### **Accès Direct**
+
+| Service | URL | Login |
+|---------|-----|-------|
+| **Grafana** | `http://IP_SERVEUR:32000` | `admin/admin123` |
+| **Prometheus** | `http://IP_SERVEUR:32001` | - |
+
+### **Status**
+
+```bash
+kubectl get pods -n monitoring -l release=prom-stack
+```
+
+### Métriques Clés
+
+- CPU/Mémoire pods
+- Latence HTTP APIs  
+- Taux erreurs 5xx
+- Logs centralisés OpenSearch
+
+### Grafana
+
+![dashboard](/appscore/docs/images/grafana.png)
+
+
+### Prometheus
+
+![dashboard](/appscore/docs/images/prom.png)
+
+## 13. Troubleshotting
 
 Ces commandes permettent de diagnostiquer les erreurs éventuelles lors du déploiement ou du fonctionnement du projet AppScore.
 
