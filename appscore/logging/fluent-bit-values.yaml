@@ -3,7 +3,7 @@ config:
     [INPUT]
         Name              tail
         Path              /var/log/containers/*.log
-        Parser            docker
+        Parser            cri
         Tag               kube.*
         Refresh_Interval  5
         Skip_Long_Lines   On
@@ -35,6 +35,9 @@ config:
         Logstash_Format On
         Logstash_Prefix my-logs
         Suppress_Type_Name On
+
+        Retry_Limit         False
+        Workers             1
 
 serviceAccount:
   create: true

@@ -448,7 +448,7 @@ kubectl get pods -n logging -l app.kubernetes.io/name=fluent-bit
 
 1. Création de l’Index Pattern
 
-Dans OpenSearch Dashboards → Stack Management → Index Patterns :
+Dans OpenSearch Dashboards → Dashboards Management → Index Patterns :
 
 ```text
 - Pattern : my-logs-*
