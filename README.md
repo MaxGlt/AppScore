@@ -88,6 +88,12 @@ helm repo update                                                             # M
 kubectl create namespace logging                                             # Espace dédié pour isoler la stack de logs
 ```
 
+### logging ensuite (EFO Stack)
+
+```sh
+cd ../logging
+```
+
 #### OpenSearch
 
 ```sh
@@ -98,6 +104,9 @@ helm install opensearch opensearch/opensearch -n logging -f opensearch-values.ya
 
 ```sh
 helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
+```
+
+```sh
 kubectl apply -f ingress-dashboard.yaml                                       # Exposition HTTPS via Traefik
 ```
 
@@ -125,6 +134,7 @@ kubectl get pods -n logging                                                     
 ### Services exposés
 ```sh
 kubectl get svc -n appscore
+kubectl get svc -n logging
 ```
 
 ### Tous les volumes (PVC, PV)
@@ -133,17 +143,32 @@ kubectl get pvc -n appscore
 kubectl get pvc -n appscore
 ```
 
+### Tous les secrets
+
+```sh
+kubectl get secrets -n appscore
+kubectl get secrets -n logging
+```
+
 ### Logs webmvc (frontend)
 ```sh
 kubectl logs -f deployment/webmvc -n appscore
 ```
 
-### Port-forward webmvc
+### Ingress déployés
 ```sh
-kubectl port-forward svc/webmvc 8080:80 -n appscore
+kubectl get ingress -n appscore
+kubectl get ingress -n logging
 ```
 
-#### Connexion : http://localhost:8080
+#### Connexion : https://webmvc.appscore.local/ (accepter exception)
+
+#### Connexion : https://dashboard.appscore.local (accepter exception)
+
+```text
+user : admin
+password : OpenSearch-P@ssw0rd-Complex-2024!
+```
 
 ## 5. Commandes utiles
 
