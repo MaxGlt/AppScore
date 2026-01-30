@@ -1,0 +1,47 @@
+config:
+  inputs: |
+    [INPUT]
+        Name              tail
+        Path              /var/log/containers/*.log
+        Parser            cri
+        Tag               kube.*
+        Refresh_Interval  5
+        Skip_Long_Lines   On
+        Mem_Buf_Limit     10MB
+
+  # --- FILTRE : Ajouter les métadonnées Kubernetes ---
+  filters: |
+    [FILTER]
+        Name                kubernetes
+        Match               kube.*
+        Kube_URL            https://kubernetes.default.svc:443
+        Kube_CA_File        /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        Kube_Token_File     /var/run/secrets/kubernetes.io/serviceaccount/token
+        Labels              On
+        Annotations         On
+
+  # --- SORTIE : Envoi vers OpenSearch ---
+  outputs: |
+    [OUTPUT]
+        Name  es
+        Match *
+        Host  opensearch-cluster-master.logging.svc.cluster.local
+        Port  9200
+        Index my-logs
+        HTTP_User admin
+        HTTP_Passwd OpenSearch-P@ssw0rd-Complex-2024!
+        tls   on
+        tls.verify off
+        Logstash_Format On
+        Logstash_Prefix my-logs
+        Suppress_Type_Name On
+
+        Retry_Limit         False
+        Workers             1
+
+serviceAccount:
+  create: true
+  name: fluent-bit
+
+rbac:
+  create: true
