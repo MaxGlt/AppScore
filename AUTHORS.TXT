@@ -6,8 +6,8 @@ Authors – Project Technical Team
 Ivan D. B. — Spécialiste du stack EFK (Elasticsearch, Fluentd, Kibana).
 Responsabilité : mise en place, intégration et supervision du système de logs et de monitoring.
 
-Maxime G. — Développeur backend / intégrateur de services applicatifs.
-Responsabilité : conception, implémentation et maintenance des micro‑services.
+Maxime G. — Ingénieur déploiement.
+Responsabilité : construction des images Docker, structuration de l’arborescence, conseil technique et intégration des charts Kubernetes.
 
 Berthovin W. — Responsable documentation.
 Responsabilité : rédaction technique, mise à jour des guides et normalisation des documents de projet.
