@@ -1,32 +1,113 @@
 # appscore - Déploiement Kubernetes k3s
 
-## Environnement cible
+## Environnement
+
+- k3s installé : (`curl -sfL https://get.k3s.io | sh -`)
+- Helm 3+ : (`curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`)
+- Namespace : `appscore` (créé automatiquement)
+- Namespace : `logging` (créé automatiquement)
+- Namespace : `monitoring` (créé automatiquement)
+
+## Structure projet
+
+```yaml
+appscore/                      # Racine du projet Kubernetes AppScore
+├── certs/                     # Certificats SSL internes ou Ingress (HTTPS local)
+├── app/                       # Code principal des microservices applicatifs
+├── core/                      # Services fondamentaux : base SQL, Redis, RabbitMQ, etc.
+├── frontend/                  # API publiques et console Web d’administration
+└── logging/                   # Stack EFK (Elasticsearch, Fluentd, Kibana) pour la centralisation des logs
+└── monitoring/                # Prometheus + Grafana (supervision et tableaux de bord)
+└── logs/                      # Logs générés par les scripts de déploiement
+└── scripts/                   # Script de déploiement général + tests de charge
+└── docs/                      # Documentation technique
+```
+
+## Points d’attention techniques
 
 | Composant    | Configuration           | Notes                                          |
 | ------------ | ----------------------- | ---------------------------------------------- |
-| Distribution | k3s                     | Déploiement en mode Single Node pour un POC    |
+| Distribution | k3s                     | Déploiement en mode Single Node                |
 | CNI          | Flannel                 | NetworkPolicy déclaré mais non appliqué        |
 | Ingress      | Traefik (natif K3s)     | Ports 80/443 exposés via le contrôleur intégré |
 | StorageClass | local-path (par défaut) | Stockage sous /var/lib/rancher/k3s/storage     |
-| Namespace    | appscore                | Créé automatiquement à l’installation          |
 
-## Déploiement AUTOMATIQUE (1 script)
+## Architecture cible
+
+![shéma](/appscore/docs/images/shema.png)
+
+## Construction des images
+
+Ce projet utilise Docker Compose pour orchestrer plusieurs services : SQL Server, Redis, RabbitMQ, trois APIs (.NET) et une application Web MVC.
+
+Une fois générés les images ont été poussés vers un registre DockerHub.
+
+### Lancer tous les services
+
+```sh
+cd appscore/app
+docker-compose up --build
+```
+
+Tous les conteneurs seront construits et démarrés automatiquement.
+
+Accès principaux :
+
+- Web MVC : http://localhost:8080
+- RabbitMQ : http://localhost:15672 (guest/guest)
+- SQL Server : http://localhost:1433
+- Redis : http://localhost:6379
+
+### Builder un service spécifique
+
+```sh
+docker-compose build <nom_du_service>
+```
+
+```sh
+docker-compose build webmvc
+```
+
+```sh
+docker-compose build applicantsapi
+```
+
+### Arrêter et nettoyer
+
+```sh
+docker-compose down
+```
+
+| Service          | Port(s)    | Dockerfile                               |
+| ---------------- | ---------- | ---------------------------------------- |
+| sqldata (SQL)    | 1433       |  [Database/Dockerfile](/appscore/app/Database/Dockerfile)                      |
+| userdata (Redis) | 6379       |  [Image officielle (redis)](https://hub.docker.com/_/redis)                  |
+| rabbitmq         | 5672,15672 |  [Image officielle (rabbitmq:3-management)](https://hub.docker.com/_/rabbitmq) |
+| applicantsapi    | 8081       |  [Services/Applicants.Api/Dockerfile](/appscore/app/Services/Applicants.Api/Dockerfile)       |
+| jobsapi          | 8083       |  [Services/Jobs.Api/Dockerfile](/appscore/app/Services/Jobs.Api/Dockerfile)            |
+| identityapi      | 8084       |  [Services/Identity.Api/Dockerfile](/appscore/app/Services/Identity.Api/Dockerfile)        |
+| webmvc           | 8080       |  [Web/Dockerfile](/appscore/app/Web/Dockerfile)                           |
+
+Les manifestes Kubernetes s'appuient donc sur l'utilisation des images présentent sur le registre DockerHub : [hub.docker.com/u/devstrat](https://hub.docker.com/u/devstrat)
+
+## Déploiement Automatique
 
 ```sh
 cd appscore/scripts
-chmod +x scripts/deploy-appscore.sh
-sudo ./scripts/deploy-appscore.sh
+chmod +x deploy-appscore.sh
+./deploy-appscore.sh
 ```
 
-## ACCÈS DIRECT (après déploiement)
+## Accès direct (après déploiement)
 
-```text
-Grafana     : http://IP_SERVEUR:32000 (admin/admin123)
-Prometheus  : http://IP_SERVEUR:32001
-Web App     : https://webmvc.appscore.local
-Logs        : https://dashboard.appscore.local (admin/OpenSearch-P@ssw0rd-Complex-2024!)
-Erreurs     : https://dashboard.appscore.local/app/data-explorer/discover#?_q=(query:'level:ERROR OR http.status:5*')
-```
+| Service    | URL                                                                                                  | Identifiants                                  |
+|-----------|------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| Grafana   | http://localhost:32000                                                                              | admin / admin123                              |
+| Prometheus| http://localhost:32001                                                                              |                                               |
+| Web App   | https://webmvc.appscore.local                                                                        |                                               |
+| Logs      | https://dashboard.appscore.local                                                                     | admin / OpenSearch-P@ssw0rd-Complex-2024!     |
+| Erreurs   | https://dashboard.appscore.local/app/data-explorer/discover#?_q=(query:'level:ERROR OR http.status:5*') |                                               |
+
 
 ## /etc/hosts local requis :
 
@@ -44,29 +125,8 @@ chmod +x test-load-k6.sh
 ## Nettoyage Total
 
 ```sh
-chmod +x ./cleanup.sh
+chmod +x cleanup.sh
 ./cleanup.sh
-```
-
-**Environnement :**
-- k3s installé : (`curl -sfL https://get.k3s.io | sh -`)
-- Helm 3+ : (`curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash`)
-- Namespace : `appscore` (créé automatiquement)
-- Namespace : `logging` (créé automatiquement)
-- Namespace : `monitoring` (créé automatiquement)
-
-## Structure projet
-
-```yaml
-appscore/                      # Racine du projet Kubernetes AppScore
-├── certs/                     # Certificats SSL internes ou Ingress (HTTPS local)
-├── app/                       # Code principal des microservices applicatifs
-├── core/                      # Services fondamentaux : base SQL, Redis, RabbitMQ, etc.
-├── frontend/                  # API publiques et console Web d’administration
-└── logging/                   # Stack EFK (Elasticsearch, Fluentd, Kibana) pour la centralisation des logs
-└── monitoring/                # Prometheus + Grafana (supervision et tableaux de bord)
-└── scripts/                   # Script de déploiement général + tests de charge
-└── docs/                      # Documentation technique
 ```
 
 ## Manuel (optionnel)
@@ -209,7 +269,7 @@ kubectl get pods -n monitoring -l "release=prom-stack" --no-headers
 
 ### Tous les pods
 ```sh
-kubectl get pods -n appscore                                                    # Vérifie que les services applicatifs (core + apps) sont bien déployés
+kubectl get pods -n appscore                                                   # Vérifie que les services applicatifs (core + apps) sont bien déployés
 kubectl get pods -n logging                                                    # Vérifie le statut des composants de la stack de logs (OpenSearch, Dashboards, Fluent Bit)
 ```
 
@@ -289,6 +349,7 @@ helm history appscore-apps -n appscore
 6. identityapi (Deployment - 2 pods)
 7. webmvc (Deployment + 2-4 pods HPA)
 8. logging (Helm Chart (namespace logging))
+9. monioring (Helm Chart (namespace monitoring))
 ```
 
 ## 7. Sécurité et permissions (RBAC)
@@ -449,8 +510,6 @@ curl -k https://webmvc.appscore.local/
 
 ## 10. Centralisation des Logs (Stack EFO – OpenSearch, Fluent Bit, Dashboards)
 
-Ce document explique la mise en place d'une pile de gestion de logs centralisée sur le cluster Kubernetes (K3s) pour le projet AppScore.
-
 ### Objectif :
 
 Centraliser la collecte, le stockage et la visualisation des journaux de tous les microservices (webmvc, apis, bases de données) dans le namespace appscore.
@@ -468,88 +527,6 @@ Base NoSQL dérivée d’Elasticsearch, open source, sans licence restrictive
 Équivalent de Kibana, pour l’exploration et la création de tableaux de bord
 - Fluent Bit : Collecteur de logs
 Agent DaemonSet, léger et performant, qui lit la sortie standard des pods et enrichit les logs avec les métadonnées Kubernetes
-
-
-### Guide d'Installation
-
-#### 1. Préparation de l'environnement
-
-Ajout des dépôts Helm nécessaires :
-
-```sh
-helm repo add opensearch https://opensearch-project.github.io/helm-charts/
-helm repo add fluent https://fluent.github.io/helm-charts
-helm repo update
-```
-
-#### Création du namespace dédié :
-
-```sh
-kubectl create namespace logging
-```
- 
-#### Arborescence cible
-
-```yaml
-appscore/
-├── app/
-├── core/
-├── frontend/
-└── logging/
-    ├── dashboards-values.yaml
-    ├── ingress-dashboard.yaml
-    ├── fluent-bit-values.yaml
-    └── opensearch-values.yaml
-```
-
-#### 2. Installation d’OpenSearch (Core)
-
-Mode : singleNode (adapté à un cluster K3s de test).
-
-```sh
-cd ../logging
-```
-
-```sh
-helm install opensearch opensearch/opensearch -n logging -f opensearch-values.yaml
-```
-
-#### Vérification du déploiement :
-
-```sh
-kubectl get pods -n logging -l app.kubernetes.io/name=opensearch
-```
-
-#### 3. Installation d’OpenSearch Dashboards
-
-L’interface est exposée en HTTPS via Traefik (Ingress de K3s).
-
-```sh
-helm install opensearch-dashboards opensearch/opensearch-dashboards -n logging -f dashboards-values.yaml
-kubectl apply -f ingress-dashboard.yaml
-```
-
-#### Accès local :
-
-```sh
-echo "127.0.0.1 dashboard.appscore.local" | sudo tee -a /etc/hosts
-```
-
-#### Connexion : https://dashboard.appscore.local
-
-#### 4. Installation de Fluent Bit (Collecteur)
-
-Déployé en DaemonSet, il collecte automatiquement les logs de tous les pods et les envoie à OpenSearch.
-
-```sh
-helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
-```
-
-#### Vérification du déploiement :
-
-```sh
-kubectl get pods -n logging -l app.kubernetes.io/name=fluent-bit
-```
 
 ### Exploitation des Logs 
 
@@ -617,10 +594,11 @@ kubectl get pods -n monitoring -l release=prom-stack
 
 ### Métriques Clés
 
-- CPU/Mémoire pods
-- Latence HTTP APIs  
-- Taux erreurs 5xx
-- Logs centralisés OpenSearch
+- Métriques système des nœuds (CPU, mémoire, disque, réseau) via node‑exporter
+- Métriques Kubernetes via kube‑state‑metrics (état des pods, nodes, deployments, replicasets, jobs, etc.)
+- Métriques du control‑plane (API server, etcd, scheduler, controller‑manager) et des addons (CoreDNS, kube‑proxy)
+- Métriques internes de Prometheus lui‑même et d’Alertmanager (état du serveur, durées de scrape, séries stockées, alertes actives)
+- Métriques applicatives personnalisées exposées via /metrics par tes apps (latence HTTP, taux d’erreur, requêtes par seconde, etc.)
 
 ### Grafana
 
