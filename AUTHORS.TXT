@@ -1,4 +1,16 @@
-Ivan J.B
-Maxime G.
-Berthovin W.
-Imdad D.
+Authors – Project Technical Team
+(Dernière mise à jour : 31 janvier 2026)
+
+Équipe de développement :
+
+Ivan D. B. — Spécialiste du stack EFK (Elasticsearch, Fluentd, Kibana).
+Responsabilité : mise en place, intégration et supervision du système de logs et de monitoring.
+
+Maxime G. — Développeur backend / intégrateur de services applicatifs.
+Responsabilité : conception, implémentation et maintenance des micro‑services.
+
+Berthovin W. — Responsable documentation.
+Responsabilité : rédaction technique, mise à jour des guides et normalisation des documents de projet.
+
+Imdad D. — Administrateur des données et de la couche de messages.
+Responsabilité : gestion des bases de données, configuration du broker de messages et administration Redis.
