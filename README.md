@@ -178,7 +178,7 @@ cd ../frontend                                                               # P
 helm install appscore-apps . -n appscore                                     # Déploiement des microservices applicatifs
 ```
 
-### Stack de logs (Logging)
+### Stack de logs (EFO Stack)
 
 #### Dépôts Helm
 ```sh
@@ -192,8 +192,6 @@ helm repo update                                                             # M
 ```sh
 kubectl create namespace logging                                             # Espace dédié pour isoler la stack de logs
 ```
-
-### logging ensuite (EFO Stack)
 
 ```sh
 cd ../logging
@@ -425,14 +423,16 @@ kubectl describe networkpolicy identityapi-web-only -n appscore | grep -A3 Ingre
 
 ##### Policy Types: Ingress
 
-#### Règles sécurité déclarées :
+### Règles sécurité déclarées
 
-```text
-sqldata(1433) ← jobsapi + applicantsapi SEULEMENT
-userdata(6379) ← identityapi SEUL
-identityapi(80) ← webmvc SEUL
-apis(80) ← webmvc + APIs ↔ APIs
-```
+| Source (pod)         | Destination (pod) | Port/Protocole                                       | Description / Règle appliquée                                      |
+| -------------------- | ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| jobsapi              | sqldata           | {{ .Values.networkPolicies.sqldata.port }} / TCP     | Seules les API (jobsapi, applicantsapi) peuvent accéder à sqldata |
+| applicantsapi        | sqldata           | {{ .Values.networkPolicies.sqldata.port }} / TCP     | Idem ci-dessus : contrôle d’accès à la base SQL                   |
+| identityapi          | userdata (Redis)  | {{ .Values.networkPolicies.userdata.port }} / TCP    | Seul identityapi peut accéder à userdata                          |
+| webmvc               | identityapi       | {{ .Values.networkPolicies.identityapi.port }} / TCP | Le front webmvc peut dialoguer avec identityapi                   |
+| frontend (component) | api (component)   | {{ .Values.networkPolicies.apis.port }} / TCP        | Communication autorisée entre frontends et APIs                   |
+| api (component)      | api (component)   | {{ .Values.networkPolicies.apis.port }} / TCP        | Communication interne entre APIs du même composant autorisé.      |
 
 ### Test microsegmentation (k3s limitation connue)
 
