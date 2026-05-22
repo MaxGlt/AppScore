@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-### Script COMPLET AppScore + LOG automatique
+mkdir -p "../logs"
 LOG_FILE="../logs/appscore-deploy-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "${LOG_FILE}")
 exec 2> >(tee -a "${LOG_FILE}" >&2)
