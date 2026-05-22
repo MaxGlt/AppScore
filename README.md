@@ -111,9 +111,18 @@ chmod +x deploy-appscore.sh
 
 ## /etc/hosts local requis :
 
+### Sur la machine hôte (exécution locale)
 ```sh
 echo "127.0.0.1 webmvc.appscore.local dashboard.appscore.local" | sudo tee -a /etc/hosts
 ```
+
+### Sur une VM (remplacer par l'IP réelle de la VM)
+
+```
+echo "192.168.x.x webmvc.appscore.local dashboard.appscore.local" | sudo tee -a /etc/hosts
+```
+
+> L'IP de la VM est récupérable via `ip a` ou `kubectl get ingress -n appscore` (colonne ADDRESS).
 
 ## Tests de Charge
 
@@ -575,6 +584,59 @@ kubectl apply -f ingress-dashboard.yaml
 
 # 5. Fluent Bit
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging -f fluent-bit-values.yaml
+```
+
+## 11. Tests de Charge (k6)
+
+### Objectif
+
+Valider la résistance de l'infrastructure sous charge simulée : montée progressive en utilisateurs virtuels, seuils de performance, et détection des points de rupture.
+
+### Lancement
+
+```sh
+cd appscore/scripts
+chmod +x test-load-k6.sh
+./test-load-k6.sh
+```
+
+Le script installe automatiquement k6 si absent, génère les scénarios et produit les rapports.
+
+### Scénarios exécutés
+
+| Test | Cible | VUs | Durée | Seuils |
+|------|-------|-----|-------|--------|
+| `webmvc-test.js` | Frontend HTTPS | 10 → 20 | ~3m30s | p(95) < 800ms, erreurs < 0.5% |
+| `load-global.js` | Charge mixte globale | 25 → 50 | ~6m | p(95) < 800ms (pic à 50 VUs) |
+
+### Détail des phases (WebMVC)
+
+```
+30s  → montée à 10 VUs
+2m   → maintien à 10 VUs
+30s  → montée à 20 VUs
+30s  → descente à 0
+```
+
+### Résultats
+
+Les fichiers JSON sont générés dans `/tmp/k6-tests/` :
+
+```sh
+cat /tmp/k6-tests/webmvc-results.json
+cat /tmp/k6-tests/global-results.json
+```
+
+Les logs complets sont horodatés dans :
+
+```sh
+appscore/logs/appscore-loadtest-YYYYMMDD-HHMMSS.log
+```
+
+### Nettoyage
+
+```sh
+rm -rf /tmp/k6-tests
 ```
 
 ## 12. Monitoring
