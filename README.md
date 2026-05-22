@@ -106,7 +106,7 @@ chmod +x deploy-appscore.sh
 | Prometheus| http://localhost:32001                                                                              |                                               |
 | Web App   | https://webmvc.appscore.local                                                                        |                                               |
 | Logs      | https://dashboard.appscore.local                                                                     | admin / OpenSearch-P@ssw0rd-Complex-2024!     |
-| Erreurs   | https://dashboard.appscore.local/app/data-explorer/discover#?_q=(query:'level:ERROR OR http.status:5*') |                                               |
+| Erreurs   | [Voir les erreurs](https://dashboard.appscore.local/app/data-explorer/discover#?_q=%28query:%27level:ERROR%20OR%20http.status:5%2A%27%29) |                                               |
 
 
 ## /etc/hosts local requis :
