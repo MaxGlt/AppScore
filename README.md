@@ -609,7 +609,25 @@ kubectl get pods -n monitoring -l release=prom-stack
 
 ![dashboard](/appscore/docs/images/prom.png)
 
-## 13. Troubleshotting
+## 13. Difficultés rencontrées
+
+Le déploiement d'une infrastructure microservices moderne sur Kubernetes peut présenter des défis inattendus. Voici quelques points de friction identifiés et les approches pour les surmonter.
+
+### NetworkPolicies avec Flannel
+
+Les `NetworkPolicies` Kubernetes ne sont pas pleinement supportées par Flannel, l'overlay network par défaut de k3s. Une migration vers Calico est requise pour une microsegmentation réseau complète en production.
+
+### Gestion des StatefulSets
+Le déploiement de services stateful (SQL Server, Redis, RabbitMQ) demande une attention particulière à la persistance des données et aux stratégies de sauvegarde/restauration. Le provisioner `local-path` est adapté au développement, mais pas à la production.
+
+### Ressources (CPU / Mémoire)
+La configuration optimale des limites et requêtes de ressources pour chaque Pod est cruciale : une sous-estimation entraîne des problèmes de performance, une surestimation du gaspillage. L'`HPA` contribue à l'adaptation dynamique.
+
+### Certificats TLS auto-signés
+
+Pratiques pour le développement, les certificats auto-signés ne sont pas valides en production. L'intégration de `cert-manager` avec Let's Encrypt est une étape essentielle pour une sécurisation robuste.
+
+## 14. Troubleshotting
 
 Ces commandes permettent de diagnostiquer les erreurs éventuelles lors du déploiement ou du fonctionnement du projet AppScore.
 
